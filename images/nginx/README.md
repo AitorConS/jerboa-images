@@ -17,6 +17,37 @@ holding it on `/etc/nginx/html` (`-v site:/etc/nginx/html:ro`).
 1.30 is nginx's stable line and 1.31 its mainline. The package is built
 without the rewrite and gzip modules.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Your site: a volume on `/etc/nginx/html` (made from a directory of yours with `jerboa volume create NAME --from-dir DIR`, in releases of Jerboa after 0.1.0) (`:ro` is fine).
+- The configuration: a volume with your `nginx.conf` and `mime.types` on `/etc/nginx/conf` (made from a directory of yours with `jerboa volume create NAME --from-dir DIR`, in releases of Jerboa after 0.1.0).
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes modules: the package is built without rewrite and gzip. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/nginx) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `nginx:1.30.6`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["nginx:1.30.6"]
+dirs = ["/tmp"]
+
+[program]
+path = "nginx"
+args = ["-p", "/etc/nginx", "-c", "/etc/nginx/conf/nginx.conf"]
+
+[run]
+memory = "256M"
+```
+
+```sh
+jerboa build . --name my-nginx
+```
+
 Built from [`images/nginx`](https://github.com/AitorConS/jerboa-images/tree/main/images/nginx)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and

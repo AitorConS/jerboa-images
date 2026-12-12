@@ -41,6 +41,18 @@ linux/amd64 and linux/arm64 from Jerboa's first-party packages.
 jerboa pull jerboa/redis
 ```
 
+## Customizing an image
+
+Each image's README has a **Customize** section: what changes without
+building again (published ports, the environment variables the program
+itself reads, volumes for data and for configuration directories), and what
+needs an image of your own, built from the same first-party package with the
+image's `unikernel.toml` and `rootfs/` as the starting point. A unikernel runs
+the program only: the variables a container image's entry-point script reads
+(`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD` and the like) have nothing to read
+them, and `jerboa run` takes no arguments for the program, which are the
+image's.
+
 ## How they are published
 
 [`.github/workflows/publish.yml`](.github/workflows/publish.yml) builds each

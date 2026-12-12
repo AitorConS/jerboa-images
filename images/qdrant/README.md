@@ -23,6 +23,16 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Everything Qdrant reads from `QDRANT__*`: `-e QDRANT__SERVICE__API_KEY=...` for an API key, `-e QDRANT__SERVICE__HTTP_PORT=...`.
+- Collections: a volume on `/var/lib/qdrant/storage`.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
 Built from [`images/qdrant`](https://github.com/AitorConS/jerboa-images/tree/main/images/qdrant)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and

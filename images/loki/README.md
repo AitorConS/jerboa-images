@@ -24,6 +24,38 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- The configuration: a volume with your `config.yaml` on `/etc/loki` (made from a directory of yours with `jerboa volume create NAME --from-dir DIR`, in releases of Jerboa after 0.1.0).
+- Data: a volume on `/var/lib/loki`.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes the arguments (`-config.expand-env` is not set, so the configuration does not read the environment). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/loki) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `loki:3.7.9-1`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["loki:3.7.9-1"]
+dirs = ["/var/lib/loki"]
+disk_size = "512M"
+
+[program]
+path = "loki"
+args = ["-config.file=/etc/loki/config.yaml"]
+
+[run]
+memory = "512M"
+```
+
+```sh
+jerboa build . --name my-loki
+```
+
 Built from [`images/loki`](https://github.com/AitorConS/jerboa-images/tree/main/images/loki)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and
