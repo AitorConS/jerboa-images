@@ -18,7 +18,6 @@ linux/amd64 and linux/arm64 from Jerboa's first-party packages.
 | [`jerboa/loki`](images/loki) | 3.7.9, 3.6.19 | The log aggregation system (single binary) |
 | [`jerboa/mailpit`](images/mailpit) | 1.32.0 | The email and SMTP testing tool |
 | [`jerboa/memcached`](images/memcached) | 1.6.45 | The memory object cache |
-| [`jerboa/mongo`](images/mongo) | 8.0.40 | The document database (MongoDB Community Server) |
 | [`jerboa/mysql`](images/mysql) | 8.4.11 | The relational database (MySQL 8.4 LTS) |
 | [`jerboa/nats`](images/nats) | 2.15.1, 2.14.8 | The messaging system, with JetStream |
 | [`jerboa/nginx`](images/nginx) | 1.30.6, 1.31.8 | The web server, serving static files as a Jerboa unikernel |
