@@ -6,7 +6,8 @@
 #   2. runs exercise: the image's real work, through its own protocol;
 #   3. stops it, which must succeed;
 #   4. when image.env sets DATA (a directory), boots it with a new volume
-#      there, runs write_data, waits FLUSH_WAIT seconds (15 by default; image.env
+#      there (seeded from the package DATA_SEED names, at DATA, when the
+#      program cannot initialize an empty one), runs write_data, waits FLUSH_WAIT seconds (15 by default; image.env
 #      may set it), ends the VM with jerboa stop --force, without a guest
 #      shutdown, and runs read_data in a new VM on the same volume: what was
 #      written must still be there;
@@ -113,7 +114,15 @@ echo "::endgroup::"
 if [ -n "${DATA:-}" ]; then
 	echo "::group::data in ${DATA} survives a new VM"
 	jerboa volume rm "${volume}" >/dev/null 2>&1 || true
-	jerboa volume create "${volume}" --size "${DATA_SIZE:-1G}" >/dev/null
+	if [ -n "${DATA_SEED:-}" ]; then
+		# A data directory the program cannot make itself (initdb cannot run
+		# in a unikernel) comes from its package, as the README says to do.
+		jerboa volume create "${volume}" --size "${DATA_SIZE:-1G}" \
+			--seed-pkg "${DATA_SEED}:${VERSION}${PACKAGE_REVISION:+-${PACKAGE_REVISION}}" \
+			--pkg-source jerboa --src "${DATA}" >/dev/null
+	else
+		jerboa volume create "${volume}" --size "${DATA_SIZE:-1G}" >/dev/null
+	fi
 	boot -v "${volume}:${DATA}"
 	write_data
 	# A forced stop ends the VM without a guest shutdown: only what the guest

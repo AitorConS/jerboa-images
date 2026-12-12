@@ -1,0 +1,18 @@
+# MongoDB Community Server, MongoDB's own build of mongod for Ubuntu 24.04
+# from Jerboa's first-party package index, with the official Docker image's
+# defaults: port 27017, data in /data/db, no authentication. mongod
+# initializes an empty data directory itself.
+
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["mongodb:@VERSION@"]
+disk_size = "1G"
+dirs = ["/data/db", "/data/configdb", "/tmp"]
+
+[program]
+path = "mongodb"
+args = ["--bind_ip_all", "--dbpath=/data/db", "--nounixsocket"]
+
+[run]
+memory = "1G"

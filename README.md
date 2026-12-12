@@ -18,12 +18,15 @@ linux/amd64 and linux/arm64 from Jerboa's first-party packages.
 | [`jerboa/loki`](images/loki) | 3.7.9, 3.6.19 | The log aggregation system (single binary) |
 | [`jerboa/mailpit`](images/mailpit) | 1.32.0 | The email and SMTP testing tool |
 | [`jerboa/memcached`](images/memcached) | 1.6.45 | The memory object cache |
+| [`jerboa/mongo`](images/mongo) | 8.0.40 | The document database (MongoDB Community Server) |
+| [`jerboa/mysql`](images/mysql) | 8.4.11 | The relational database (MySQL 8.4 LTS) |
 | [`jerboa/nats`](images/nats) | 2.15.1, 2.14.8 | The messaging system, with JetStream |
 | [`jerboa/nginx`](images/nginx) | 1.30.6, 1.31.8 | The web server, serving static files as a Jerboa unikernel |
 | [`jerboa/ntfy`](images/ntfy) | 2.34.0 | The HTTP-based publish-subscribe notification service |
 | [`jerboa/openbao`](images/openbao) | 2.7.1, 2.6.4 | The open source secrets manager |
 | [`jerboa/otel-collector`](images/otel-collector) | 0.163.2 | The telemetry pipeline |
 | [`jerboa/pocketbase`](images/pocketbase) | 0.40.6 | A backend in one file (database, auth, files and admin UI) |
+| [`jerboa/postgres`](images/postgres) | 19.0, 18.7, 17.12 | The relational database |
 | [`jerboa/prometheus`](images/prometheus) | 3.15.1, 3.13.5 | The monitoring system and time series database |
 | [`jerboa/pushgateway`](images/pushgateway) | 1.11.4 | The Prometheus push acceptor for batch jobs |
 | [`jerboa/qdrant`](images/qdrant) | 1.20.0, 1.19.2 | The vector database |
@@ -100,8 +103,10 @@ or version is added.
 ```
 images/<name>/
   image.env        versions (the newest first), platforms, hub description and
-                   categories (1 to 3 of the hub's slugs), ports, and the data
-                   directory if it keeps data
+                   categories (1 to 3 of the hub's slugs), ports, the data
+                   directory if it keeps data, and DATA_SEED, the package a
+                   new data volume is seeded from when the program cannot
+                   initialize an empty one
   unikernel.toml   how it is built and run; @VERSION@ is the version
   check.sh         its tests: ready, exercise, and write_data/read_data
   rootfs/          files it adds to the image (configuration, default pages)

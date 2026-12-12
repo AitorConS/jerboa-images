@@ -1,0 +1,16 @@
+# MySQL, Oracle's generic Linux build from Jerboa's first-party package
+# index, with a data directory initialized when the package was built
+# (root@'%', password root) and the configuration of the official Docker
+# image in /etc/my.cnf.
+
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["mysql:@VERSION@"]
+disk_size = "1G"
+
+[program]
+path = "/usr/local/bin/mysqld"
+
+[run]
+memory = "1G"
