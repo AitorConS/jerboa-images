@@ -18,6 +18,9 @@ mongosh mongodb://127.0.0.1:27017
   empty volume is all it needs.
 - **Hardware:** MongoDB's builds need AVX on x86-64 and ARMv8.2-A on ARM64;
   they do not start on a Raspberry Pi 4 or older.
+- **CPUs:** up to 64 vCPUs. The package carries
+  `/sys/devices/system/cpu/possible` (0-63), which `mongod`'s allocator reads
+  and the Jerboa kernel, having no sysfs, does not provide.
 - **License:** the Server Side Public License (SSPL), which has obligations of
   its own for offering MongoDB to others as a service.
 
@@ -43,7 +46,7 @@ disk_size = "1G"
 dirs = ["/data/db", "/data/configdb", "/tmp"]
 
 [program]
-path = "mongodb"
+path = "/usr/local/bin/mongod"
 args = ["--bind_ip_all", "--dbpath=/data/db", "--nounixsocket", "--auth"]
 
 [run]
