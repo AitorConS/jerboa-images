@@ -1,7 +1,7 @@
 # Jerboa official images
 
 The official images under `jerboa/` on [registry.jerboa.dev](https://hub.jerboa.dev/jerboa),
-for [Jerboa](https://github.com/AitorConS/jerboa): unikernels built for
+for [Jerboa](https://github.com/JerboaVM/jerboa): unikernels of its Rust kernel, built for
 linux/amd64 and linux/arm64 from Jerboa's first-party packages.
 
 | Image | Versions | |

@@ -7,7 +7,7 @@
 #   3. stops it, which must succeed;
 #   4. when image.env sets DATA (a directory), boots it with a new volume
 #      there, runs write_data, waits FLUSH_WAIT seconds (15 by default; image.env
-#      may set it), ends the VM as jerboa stop does on Linux, without a guest
+#      may set it), ends the VM with jerboa stop --force, without a guest
 #      shutdown, and runs read_data in a new VM on the same volume: what was
 #      written must still be there;
 #   5. fails if the guest's console shows a crash: a fault signal, a kernel
@@ -116,9 +116,9 @@ if [ -n "${DATA:-}" ]; then
 	jerboa volume create "${volume}" --size "${DATA_SIZE:-1G}" >/dev/null
 	boot -v "${volume}:${DATA}"
 	write_data
-	# On Linux, jerboa stop cannot ask the guest to shut down and ends the VM:
-	# only what the guest has written back by then is on the volume. The test
-	# does the same on every host, after giving it FLUSH_WAIT seconds.
+	# A forced stop ends the VM without a guest shutdown: only what the guest
+	# has written back by then is on the volume. The test gives it FLUSH_WAIT
+	# seconds first, so that data written by the program survives a crash.
 	sleep "${FLUSH_WAIT:-15}"
 	jerboa stop --force "${vm}"
 	boot -v "${volume}:${DATA}"
