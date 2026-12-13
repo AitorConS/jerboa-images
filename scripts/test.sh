@@ -12,7 +12,10 @@
 #      shutdown, and runs read_data in a new VM on the same volume: what was
 #      written must still be there;
 #   5. fails if the guest's console shows a crash: a fault signal, a kernel
-#      panic, a failed fork or an unimplemented system call.
+#      panic, a failed fork or an unimplemented system call. Lines matching
+#      images/<name>/console-allow, or console-allow.<arch> for this host's
+#      platform (extended regular expressions, one per line; # starts a
+#      comment), are left out: known, harmless gaps of the kernel.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/lib.sh
@@ -137,6 +140,14 @@ if [ -n "${DATA:-}" ]; then
 fi
 remove
 
+allow="$(mktemp)"
+cat "${dir}/console-allow" "${dir}/console-allow.$(arch_of "${platform}")" 2>/dev/null |
+	grep -vE '^[[:space:]]*(#|$)' > "${allow}" || true
+if [ -s "${allow}" ]; then
+	grep -vEf "${allow}" "${logs}" > "${logs}.checked" || true
+	mv "${logs}.checked" "${logs}"
+fi
+rm -f "${allow}"
 if grep -nE 'signal (4|6|7|8|11) received|kernel panic|page fault in kernel|fork failed|popen failure|unimplemented (syscall|system call)|core dump' "${logs}"; then
 	echo "the console of ${ref} shows a crash or an unsupported call" >&2
 	exit 1

@@ -91,7 +91,8 @@ and runs its `check.sh`:
    with a new volume on that directory, writes, is replaced by a new VM on
    the same volume, and what it wrote must still be there;
 5. **console:** a fault signal, a kernel panic, a failed fork or an
-   unimplemented system call on the console fails the test.
+   unimplemented system call on the console fails the test, except for the
+   known, harmless lines the image lists in `console-allow`.
 
 CI runs it on linux/amd64 (KVM on GitHub's runners) for every image and
 version; linux/arm64 is run the same way on Apple Silicon before a new image
@@ -108,6 +109,9 @@ images/<name>/
                    initialize an empty one
   unikernel.toml   how it is built and run; @VERSION@ is the version
   check.sh         its tests: ready, exercise, and write_data/read_data
+  console-allow    optional: console lines the test tolerates, one extended
+                   regular expression per line (console-allow.amd64 and
+                   console-allow.arm64 for one platform only)
   rootfs/          files it adds to the image (configuration, default pages)
   README.md        shown on the hub
 base/rootfs/       files every image gets: /etc/hosts and CA certificates

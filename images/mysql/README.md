@@ -23,6 +23,11 @@ mysql -h 127.0.0.1 -u root -p     # password: root
   in `/etc/mysql/conf.d/`. InnoDB's Linux native AIO is off: the kernel does
   not have it, and InnoDB's own I/O threads do the work.
 - Ports 3306, and 33060 for the X protocol.
+- **Known kernel gap:** at each start the console shows `unimplemented system
+  call 236` on arm64 (239 on amd64). That is `get_mempolicy`, with which
+  libnuma looks for NUMA support; the Jerboa kernel does not have it yet, and
+  mysqld runs without NUMA as it would on a machine without it. The image's
+  test tolerates that line only (`console-allow.arm64`, `console-allow.amd64`).
 
 ## Customize
 
