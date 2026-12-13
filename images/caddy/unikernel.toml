@@ -5,7 +5,7 @@
 [build]
 lang = "raw"
 pkg_source = "jerboa"
-pkgs = ["caddy:2.11.7"]
+pkgs = ["caddy:@VERSION@"]
 dirs = ["/tmp"]
 
 [program]
