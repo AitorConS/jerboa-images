@@ -1,12 +1,20 @@
 # Tests for scripts/test.sh (helpers in scripts/checks.sh).
 # shellcheck shell=bash
-# The official client of the same major version, as the default user.
-psql_as() {
-	local password="$1"
-	shift
-	docker run --rm --network host -e PGPASSWORD="${password}" "postgres:${VERSION%%.*}" \
-		psql -X -A -t -v ON_ERROR_STOP=1 -h "${ADDR_5432%:*}" -p "${ADDR_5432##*:}" -U postgres -d postgres "$@"
+# psql on the host when there is one; otherwise the official image's, of the
+# same major version, on the host's network (Docker on Linux: Docker Desktop's
+# containers do not reach the host's 127.0.0.1).
+psql_client() {
+	local user="$1" password="$2"
+	shift 2
+	if command -v psql >/dev/null 2>&1; then
+		PGPASSWORD="${password}" psql -X -A -t -v ON_ERROR_STOP=1 \
+			-h "${ADDR_5432%:*}" -p "${ADDR_5432##*:}" -U "${user}" -d postgres "$@"
+	else
+		docker run --rm --network host -e PGPASSWORD="${password}" "postgres:${VERSION%%.*}" \
+			psql -X -A -t -v ON_ERROR_STOP=1 -h "${ADDR_5432%:*}" -p "${ADDR_5432##*:}" -U "${user}" -d postgres "$@"
+	fi
 }
+psql_as() { psql_client postgres "$@"; }
 sql() { psql_as postgres -c "$1"; }
 ready() { expect "$(sql 'select 1')" 1; }
 exercise() {
@@ -23,8 +31,7 @@ exercise() {
 	expect "$(sql "select count(*) from t where v like 'parallel %'")" 4 "the parallel inserts"
 	expect "$(sql 'select count(*) from pg_stat_activity where backend_type = $$autovacuum launcher$$')" 1 "the autovacuum launcher"
 	sql "create user app password 'secret'" >/dev/null
-	expect "$(docker run --rm --network host -e PGPASSWORD=secret "postgres:${VERSION%%.*}" \
-		psql -X -A -t -h "${ADDR_5432%:*}" -p "${ADDR_5432##*:}" -U app -d postgres -c 'select current_user')" app "a new user's login"
+	expect "$(psql_client app secret -c 'select current_user')" app "a new user's login"
 }
 write_data() { sql "create table kept (v text); insert into kept values ('across VMs')" >/dev/null; }
 read_data() { expect "$(sql 'select v from kept')" "across VMs" "the row from before the new VM"; }

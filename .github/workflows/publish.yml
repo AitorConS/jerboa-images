@@ -96,6 +96,14 @@ jobs:
         jerboa ps
     - name: Build
       run: scripts/build.sh "${{ matrix.image }}" "${{ matrix.version }}"
+    - name: Install database clients
+      # check.sh of postgres and mysql talks to the server with psql or mysql
+      # on the host (the runner image usually has them).
+      if: matrix.image == 'postgres' || matrix.image == 'mysql'
+      run: |
+        command -v psql >/dev/null && command -v mysql >/dev/null && exit 0
+        sudo apt-get update -q
+        sudo apt-get install -y -q postgresql-client mysql-client
     - name: Boot and check
       run: scripts/test.sh "${{ matrix.image }}" "${{ matrix.version }}"
     - name: Install grype
