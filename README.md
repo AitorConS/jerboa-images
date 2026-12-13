@@ -9,6 +9,7 @@ linux/amd64 and linux/arm64 from Jerboa's first-party packages.
 | [`jerboa/adguard-home`](images/adguard-home) | 0.107.79 | The network-wide ad and tracker blocking DNS server |
 | [`jerboa/alertmanager`](images/alertmanager) | 0.34.1 | The alert router of Prometheus |
 | [`jerboa/blackbox-exporter`](images/blackbox-exporter) | 0.29.1 | The Prometheus prober for HTTP, TCP and DNS endpoints |
+| [`jerboa/caddy`](images/caddy) | 2.11.7 | The web server, serving static files |
 | [`jerboa/coredns`](images/coredns) | 1.15.0, 1.14.7 | The DNS server |
 | [`jerboa/etcd`](images/etcd) | 3.7.3, 3.6.16, 3.5.35 | The distributed key-value store |
 | [`jerboa/gotify`](images/gotify) | 3.1.1 | The server for sending and receiving messages |
