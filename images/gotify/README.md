@@ -22,6 +22,15 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Everything Gotify reads from `GOTIFY_*`: `-e GOTIFY_SERVER_PORT=8080`, `-e GOTIFY_DEFAULTUSER_NAME=...`, `-e GOTIFY_DEFAULTUSER_PASS=...` (the first user is made at the first start).
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
 Built from [`images/gotify`](https://github.com/AitorConS/jerboa-images/tree/main/images/gotify)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and

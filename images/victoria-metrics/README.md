@@ -23,6 +23,37 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Data: a volume on `/data`.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes retention, the port and other flags (`-envflag.enable` is not set, so no variables). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/victoria-metrics) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `victoria-metrics:1.154.1-1`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["victoria-metrics:1.154.1-1"]
+dirs = ["/data"]
+disk_size = "512M"
+
+[program]
+path = "victoria-metrics"
+args = ["-storageDataPath=/data", "-retentionPeriod=1", "-httpListenAddr=:8428", "-storage.minFreeDiskSpaceBytes=32MB"]
+
+[run]
+memory = "512M"
+```
+
+```sh
+jerboa build . --name my-victoria-metrics
+```
+
 Built from [`images/victoria-metrics`](https://github.com/AitorConS/jerboa-images/tree/main/images/victoria-metrics)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and

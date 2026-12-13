@@ -23,6 +23,47 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Settings not given as arguments, through the environment: `-e ETCD_QUOTA_BACKEND_BYTES=...`, `-e ETCD_AUTO_COMPACTION_RETENTION=...` (an argument wins over its variable).
+- Users and authentication: `etcdctl user add root` and `etcdctl auth enable`, kept with the data in `/etcd-data` on a volume.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes the listen and advertise addresses (arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/etcd) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `etcd:3.7.3-1`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["etcd:3.7.3-1"]
+dirs = ["/etcd-data"]
+# The write-ahead log preallocates 64 MB.
+disk_size = "512M"
+
+[program]
+path = "etcd"
+args = [
+  "--name=jerboa",
+  "--data-dir=/etcd-data",
+  "--listen-client-urls=http://0.0.0.0:2379",
+  "--advertise-client-urls=http://127.0.0.1:2379",
+  "--listen-peer-urls=http://127.0.0.1:2380",
+  "--initial-advertise-peer-urls=http://127.0.0.1:2380",
+  "--initial-cluster=jerboa=http://127.0.0.1:2380",
+]
+
+[run]
+memory = "512M"
+```
+
+```sh
+jerboa build . --name my-etcd
+```
+
 Built from [`images/etcd`](https://github.com/AitorConS/jerboa-images/tree/main/images/etcd)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and

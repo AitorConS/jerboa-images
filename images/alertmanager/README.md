@@ -24,6 +24,44 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Routes and receivers: a volume with your `alertmanager.yml` on `/etc/alertmanager` (made from a directory of yours with `jerboa volume create NAME --from-dir DIR`, in releases of Jerboa after 0.1.0).
+- Silences and notification state: a volume on `/var/lib/alertmanager`.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes the port and other flags. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/alertmanager) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `alertmanager:0.34.1-1`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["alertmanager:0.34.1-1"]
+dirs = ["/var/lib/alertmanager"]
+
+[program]
+path = "alertmanager"
+# No cluster: a single instance, without gossip.
+args = [
+  "--config.file=/etc/alertmanager/alertmanager.yml",
+  "--storage.path=/var/lib/alertmanager",
+  "--cluster.listen-address=",
+  # Silences are written to disk at each maintenance.
+  "--data.maintenance-interval=10s",
+]
+
+[run]
+memory = "256M"
+```
+
+```sh
+jerboa build . --name my-alertmanager
+```
+
 Built from [`images/alertmanager`](https://github.com/AitorConS/jerboa-images/tree/main/images/alertmanager)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and

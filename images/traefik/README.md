@@ -19,6 +19,47 @@ curl http://127.0.0.1:8080/api/overview
   (`--api.insecure`). Publish that port on `127.0.0.1` only.
 - There is no Docker or Kubernetes provider: a unikernel has no Docker socket.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Routes, services and middlewares (basic authentication included): files on a volume on `/etc/traefik/dynamic` (made from a directory of yours with `jerboa volume create NAME --from-dir DIR`, in releases of Jerboa after 0.1.0), read when Traefik starts.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes entry points, the dashboard and providers: the static configuration is given as arguments, which Traefik then reads instead of `TRAEFIK_*` variables. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/traefik) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `traefik:3.7.16-1`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["traefik:3.7.16-1"]
+dirs = ["/etc/traefik/dynamic"]
+
+[program]
+path = "traefik"
+args = [
+  "--entrypoints.web.address=:80",
+  "--entrypoints.traefik.address=:8080",
+  "--api.insecure=true",
+  "--api.dashboard=true",
+  "--ping=true",
+  "--providers.file.directory=/etc/traefik/dynamic",
+  "--providers.file.watch=false",
+  "--log.level=INFO",
+  "--global.checknewversion=false",
+  "--global.sendanonymoususage=false",
+]
+
+[run]
+memory = "256M"
+```
+
+```sh
+jerboa build . --name my-traefik
+```
+
 Built from [`images/traefik`](https://github.com/AitorConS/jerboa-images/tree/main/images/traefik)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and
