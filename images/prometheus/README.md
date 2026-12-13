@@ -23,6 +23,43 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Scrape targets and rules: a volume with your `prometheus.yml` on `/etc/prometheus` (made from a directory of yours with `jerboa volume create NAME --from-dir DIR`, in releases of Jerboa after 0.1.0); `POST /-/reload` reads it again.
+- The database: a volume on `/var/lib/prometheus`.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes retention, the port and web authentication (arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/prometheus) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `prometheus:3.15.1-1`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["prometheus:3.15.1-1"]
+dirs = ["/var/lib/prometheus"]
+disk_size = "512M"
+
+[program]
+path = "prometheus"
+args = [
+  "--config.file=/etc/prometheus/prometheus.yml",
+  "--storage.tsdb.path=/var/lib/prometheus",
+  "--web.listen-address=:9090",
+  "--web.enable-lifecycle",
+]
+
+[run]
+memory = "512M"
+```
+
+```sh
+jerboa build . --name my-prometheus
+```
+
 Built from [`images/prometheus`](https://github.com/AitorConS/jerboa-images/tree/main/images/prometheus)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and

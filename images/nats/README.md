@@ -24,6 +24,36 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Customize
+
+Without building again, besides the host port (`-p`), memory and CPUs:
+
+- Streams: a volume on `/data`.
+
+Variables that a container image's entry-point script reads (passwords, users) do not apply:
+a unikernel runs the program only. Variables the program itself reads do.
+
+Building an image of your own from the same package changes users, TLS, clustering and limits (arguments or a configuration file). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/nats) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `nats-server:2.15.1-1`):
+
+```toml
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["nats-server:2.15.1-1"]
+dirs = ["/data"]
+
+[program]
+path = "nats-server"
+args = ["--jetstream", "--store_dir", "/data", "--http_port", "8222", "--name", "jerboa"]
+
+[run]
+memory = "512M"
+```
+
+```sh
+jerboa build . --name my-nats
+```
+
 Built from [`images/nats`](https://github.com/AitorConS/jerboa-images/tree/main/images/nats)
 by GitHub Actions, tested on both platforms and signed with Sigstore:
 `jerboa pull` checks the signature on its own, and
