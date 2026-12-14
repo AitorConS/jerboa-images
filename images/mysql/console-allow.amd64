@@ -1,0 +1,4 @@
+# Console lines scripts/test.sh tolerates on linux/amd64 (extended regular
+# expressions, one per line). get_mempolicy (239 on x86_64), the probe of
+# libnuma, is not in the kernel yet; mysqld works without it.
+unimplemented system call 239 \(

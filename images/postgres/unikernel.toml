@@ -1,0 +1,19 @@
+# PostgreSQL, built from the upstream source in Jerboa's first-party package
+# index, with a data directory initdb made when the package was built
+# (superuser postgres, password postgres). It forks a backend per
+# connection: the kernel's fork capability.
+
+[build]
+lang = "raw"
+pkg_source = "jerboa"
+pkgs = ["postgresql:@VERSION@"]
+disk_size = "1G"
+
+[program]
+path = "/usr/local/bin/postgres"
+args = ["-D", "/var/lib/postgresql/data/pgdata"]
+# The postmaster, its workers and max_connections (100) backends.
+fork = 128
+
+[run]
+memory = "1G"
