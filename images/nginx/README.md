@@ -17,6 +17,20 @@ holding it on `/etc/nginx/html` (`-v site:/etc/nginx/html:ro`).
 1.30 is nginx's stable line and 1.31 its mainline. The package is built
 without the rewrite and gzip modules.
 
+## Environment variables
+
+Rendered into the configuration file before the VM starts (Jerboa's
+configuration templates, in releases after 0.1.1): `jerboa run -e NAME=value`
+or `--env-file`. A volume with a configuration file of your own (below)
+takes the place of the rendered one.
+
+| Variable | Default | What it sets |
+| --- | --- | --- |
+| `NGINX_PORT` | `80` | `listen`: the port in the guest (publish it with `-p HOST:PORT`) |
+| `NGINX_SERVER_NAME` | `_` | `server_name` |
+| `NGINX_CLIENT_MAX_BODY_SIZE` | `1m` | `client_max_body_size` |
+| `NGINX_WORKER_CONNECTIONS` | `1024` | `worker_connections` |
+
 ## Customize
 
 Without building again, besides the host port (`-p`), memory and CPUs:

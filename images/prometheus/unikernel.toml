@@ -20,3 +20,16 @@ args = [
 
 [run]
 memory = "512M"
+
+# prometheus.yml is rendered from the run's -e and --env-file before the VM
+# starts (Jerboa's configuration templates).
+[templates]
+files = ["/etc/prometheus/prometheus.yml"]
+
+[templates.vars.PROMETHEUS_SCRAPE_INTERVAL]
+default = "15s"
+description = "global scrape_interval."
+
+[templates.vars.PROMETHEUS_EVALUATION_INTERVAL]
+default = "15s"
+description = "global evaluation_interval."

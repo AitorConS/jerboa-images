@@ -9,7 +9,23 @@ pkgs = ["redis:@VERSION@"]
 
 [program]
 path = "redis-server"
-args = ["--bind", "0.0.0.0", "--protected-mode", "no", "--save", "", "--appendonly", "no"]
+args = ["/etc/redis/redis.conf"]
 
 [run]
 memory = "256M"
+
+[templates]
+files = ["/etc/redis/redis.conf"]
+
+[templates.vars.REDIS_PASSWORD]
+default = ""
+secret = true
+description = "Password of the default user (requirepass); empty: none. No double quotes or backslashes."
+
+[templates.vars.REDIS_MAXMEMORY]
+default = "0"
+description = "maxmemory (0: no limit), e.g. 256mb."
+
+[templates.vars.REDIS_MAXMEMORY_POLICY]
+default = "noeviction"
+description = "maxmemory-policy, e.g. allkeys-lru."

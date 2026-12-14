@@ -14,3 +14,25 @@ args = ["-p", "/etc/nginx", "-c", "/etc/nginx/conf/nginx.conf"]
 
 [run]
 memory = "256M"
+
+# nginx.conf is rendered from the run's -e and --env-file before the VM
+# starts (Jerboa's configuration templates); nginx's own $variables are left
+# alone.
+[templates]
+files = ["/etc/nginx/conf/nginx.conf"]
+
+[templates.vars.NGINX_PORT]
+default = "80"
+description = "Port nginx listens on, in the guest."
+
+[templates.vars.NGINX_SERVER_NAME]
+default = "_"
+description = "server_name of the server."
+
+[templates.vars.NGINX_CLIENT_MAX_BODY_SIZE]
+default = "1m"
+description = "Largest request body nginx accepts (client_max_body_size)."
+
+[templates.vars.NGINX_WORKER_CONNECTIONS]
+default = "1024"
+description = "worker_connections."

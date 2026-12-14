@@ -10,3 +10,13 @@ exercise() {
 	expect "$(resp 6379 'DEL greeting' 'EXISTS greeting')" ':0'
 	expect "$(resp 6379 'INFO server')" "redis_version:${VERSION}"
 }
+
+# redis.conf rendered from the environment: a password and a memory limit.
+ENV=(REDIS_PASSWORD=env-redis-secret REDIS_MAXMEMORY=64mb REDIS_MAXMEMORY_POLICY=allkeys-lru)
+ENV_SECRETS="REDIS_PASSWORD"
+env_ready() { expect "$(resp 6379 'AUTH env-redis-secret' PING)" "+PONG"; }
+env_exercise() {
+	expect "$(resp 6379 PING)" "-NOAUTH" "the password required"
+	expect "$(resp 6379 'AUTH env-redis-secret' 'CONFIG GET maxmemory')" "67108864" "maxmemory"
+	expect "$(resp 6379 'AUTH env-redis-secret' 'CONFIG GET maxmemory-policy')" "allkeys-lru" "maxmemory-policy"
+}

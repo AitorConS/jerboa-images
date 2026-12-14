@@ -9,16 +9,33 @@ jerboa run jerboa/redis --network app -p 127.0.0.1:6379:6379
 redis-cli -h 127.0.0.1 ping
 ```
 
-- **Persistence:** none. Data is kept in memory (`--save ""`,
-  `--appendonly no`), so it is gone when the VM stops: use it as a cache.
-- **Access:** it listens on every interface without a password
-  (`--protected-mode no`). Publish the port on `127.0.0.1`, or only on a
-  private network.
+- **Persistence:** none. Data is kept in memory (`save ""`,
+  `appendonly no` in `/etc/redis/redis.conf`), so it is gone when the VM
+  stops: use it as a cache.
+- **Access:** it listens on every interface (`protected-mode no`), without a
+  password unless you set `REDIS_PASSWORD` (below). Publish the port on
+  `127.0.0.1`, or only on a private network.
+
+## Environment variables
+
+Rendered into the configuration file before the VM starts (Jerboa's
+configuration templates, in releases after 0.1.1): `jerboa run -e NAME=value`
+or `--env-file`. A volume with a configuration file of your own (below)
+takes the place of the rendered one.
+
+| Variable | Secret | Default | What it sets |
+| --- | --- | --- | --- |
+| `REDIS_PASSWORD` | yes | (none) | `requirepass`: the default user's password. No `"` or `\`. |
+| `REDIS_MAXMEMORY` | no | `0` (no limit) | `maxmemory`, e.g. `256mb` |
+| `REDIS_MAXMEMORY_POLICY` | no | `noeviction` | `maxmemory-policy`, e.g. `allkeys-lru` |
+
+A secret value is kept out of `jerboa inspect`, the VM's environment and the
+daemon's logs: the server reads it from the rendered file only.
 
 ## Customize
 
 Without building again, besides the host port (`-p`), memory and CPUs:
-nothing else: the program reads no environment and no file you can mount.
+the variables above, or a volume with your `redis.conf` on `/etc/redis`.
 
 Variables that a container image's entry-point script reads (passwords, users) do not apply:
 a unikernel runs the program only. Variables the program itself reads do.

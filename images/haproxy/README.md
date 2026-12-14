@@ -18,6 +18,23 @@ HAProxy runs as one process in the foreground (`-db`), using threads; keep
 `daemon` and `master-worker` out of your configuration, since a unikernel
 cannot fork.
 
+## Environment variables
+
+Rendered into the configuration file before the VM starts (Jerboa's
+configuration templates, in releases after 0.1.1): `jerboa run -e NAME=value`
+or `--env-file`. A volume with a configuration file of your own (below)
+takes the place of the rendered one.
+
+| Variable | Default | What it sets |
+| --- | --- | --- |
+| `HAPROXY_MAXCONN` | `4096` | global `maxconn` |
+| `HAPROXY_TIMEOUT_CONNECT` | `5s` | `timeout connect` |
+| `HAPROXY_TIMEOUT_CLIENT` | `30s` | `timeout client` |
+| `HAPROXY_TIMEOUT_SERVER` | `30s` | `timeout server` |
+
+HAProxy's own `"${NAME}"` from the environment still works, in a
+configuration of yours, for any other name.
+
 ## Customize
 
 Without building again, besides the host port (`-p`), memory and CPUs:
