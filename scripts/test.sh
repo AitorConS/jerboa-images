@@ -16,7 +16,8 @@
 #      when image.env sets DATA) and runs env_exercise, with env_ready, when
 #      check.sh defines it, as the readiness check. The values of the
 #      variables ENV_SECRETS names must not show in jerboa inspect or the
-#      console. When check.sh defines env_again, a new VM on the same volume
+#      console. ENV_PORTS, when check.sh sets it, replaces PORTS for this
+#      step (a variable that moves the port). When check.sh defines env_again, a new VM on the same volume
 #      boots with ENV_AGAIN and env_again checks what the first one set: the
 #      configuration of a data volume is made once;
 #   6. fails if the guest's console shows a crash: a fault signal, a kernel
@@ -42,6 +43,9 @@ case " ${PLATFORMS} " in
 *) echo "${name} is not built for ${platform}: nothing to test"; exit 0 ;;
 esac
 ref="$(local_ref "${platform}")"
+# IMAGE_REF tests another image with this image's checks, e.g. a published
+# one: IMAGE_REF=jerboa/redis:7.2.16 scripts/test.sh redis.
+ref="${IMAGE_REF:-${ref}}"
 vm="test-${name}"
 volume="test-${name}-data"
 logs="$(mktemp)"
@@ -51,16 +55,21 @@ STATE="$(mktemp -d)"
 export STATE vm
 base_port="${TEST_PORT_BASE:-18000}"
 
-publish=()
-i=0
-for p in ${PORTS}; do
-	guest="${p%/*}" proto=tcp
-	[ "${guest}" = "${p}" ] || proto="${p#*/}"
-	host_port=$((base_port + i))
-	publish+=(-p "127.0.0.1:${host_port}:${guest}/${proto}")
-	export "ADDR_${guest}=127.0.0.1:${host_port}"
-	i=$((i + 1))
-done
+# publish_ports <ports>: publishes each guest port (PORT or PORT/PROTO) on
+# 127.0.0.1, from base_port up, and exports ADDR_<port> for check.sh.
+publish_ports() {
+	local p guest proto host_port i=0
+	publish=()
+	for p in $1; do
+		guest="${p%/*}" proto=tcp
+		[ "${guest}" = "${p}" ] || proto="${p#*/}"
+		host_port=$((base_port + i))
+		publish+=(-p "127.0.0.1:${host_port}:${guest}/${proto}")
+		export "ADDR_${guest}=127.0.0.1:${host_port}"
+		i=$((i + 1))
+	done
+}
+publish_ports "${PORTS}"
 
 jerboa network inspect ci >/dev/null 2>&1 || jerboa network create ci >/dev/null
 
@@ -176,6 +185,8 @@ if declare -F env_exercise >/dev/null; then
 		new_volume
 		volume_args=(-v "${volume}:${DATA}")
 	fi
+	# ENV_PORTS: the guest ports the configuration moves the image to.
+	[ -z "${ENV_PORTS:-}" ] || publish_ports "${ENV_PORTS}"
 	for kv in "${ENV[@]}"; do env_args+=(-e "${kv}"); done
 	for kv in ${ENV_AGAIN[@]+"${ENV_AGAIN[@]}"}; do again_args+=(-e "${kv}"); done
 	READY_FN=ready

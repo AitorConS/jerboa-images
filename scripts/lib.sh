@@ -71,3 +71,22 @@ alias_tags() {
 	done
 	echo "${tags[@]}"
 }
+
+# require_templates <unikernel.toml>: a recipe with [templates] or [init]
+# needs Jerboa 0.1.2 or later, CLI and daemon. Jerboa 0.1.1 builds it without
+# a word and leaves ${VARIABLES} unrendered in the configuration files.
+TEMPLATES_MIN_JERBOA=0.1.2
+require_templates() {
+	grep -qE '^[[:space:]]*\[(templates|init)\]' "$1" || return 0
+	local out cli daemon v
+	out="$(jerboa version 2>/dev/null)" || true
+	cli="$(awk '/^jerboa CLI:/ {print $NF}' <<<"${out}")"
+	daemon="$(awk '/^daemon:/ {print $NF; exit}' <<<"${out}")"
+	for v in "${cli}" "${daemon}"; do
+		v="${v#v}"
+		if [ -z "${v}" ] || [ "$(printf '%s\n%s\n' "${TEMPLATES_MIN_JERBOA}" "${v}" | sort -V | head -n1)" != "${TEMPLATES_MIN_JERBOA}" ]; then
+			echo "::error::${name} uses [templates] or [init], which need Jerboa ${TEMPLATES_MIN_JERBOA} or later (CLI ${cli:-unknown}, daemon ${daemon:-unknown}): set JERBOA_RELEASE" >&2
+			exit 1
+		fi
+	done
+}

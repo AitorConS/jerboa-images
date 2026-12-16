@@ -106,12 +106,23 @@ and runs its `check.sh`:
    `check.sh` sets `ENV` and defines `env_exercise`), it boots with those
    `-e` values (on a new volume when it keeps data) and checks what they
    configured; the secret ones (`ENV_SECRETS`) must not show in
-   `jerboa inspect` or the console. A database image also boots a second VM
-   on the volume with other values (`ENV_AGAIN`, `env_again`): the first
-   initialization must be what is left;
+   `jerboa inspect` or the console. `ENV_PORTS` replaces `PORTS` for this
+   step when a variable moves the image to another port (`NGINX_PORT`). A
+   database image also boots a second VM on the volume with other values
+   (`ENV_AGAIN`, `env_again`): the first initialization must be what is
+   left;
 6. **console:** a fault signal, a kernel panic, a failed fork or an
    unimplemented system call on the console fails the test, except for the
    known, harmless lines the image lists in `console-allow`.
+
+`IMAGE_REF` runs the checks against another image, such as the published
+one: `IMAGE_REF=jerboa/redis:7.2.16 scripts/test.sh redis`.
+
+Images with `[templates]` or `[init]` need Jerboa 0.1.2 or later to be built
+and to apply their variables: `scripts/build.sh` refuses an older CLI or
+daemon, which would build them with the `${VARIABLES}` left unrendered. An
+older Jerboa runs an image built by 0.1.2 with its defaults and ignores the
+`-e` values.
 
 CI runs it on linux/amd64 (KVM on GitHub's runners) for every image and
 version; linux/arm64 is run the same way on Apple Silicon before a new image
@@ -129,7 +140,7 @@ images/<name>/
   unikernel.toml   how it is built and run; @VERSION@ is the version
   check.sh         its tests: ready, exercise, write_data/read_data, and
                    ENV with env_exercise (env_ready, ENV_AGAIN, env_again,
-                   ENV_SECRETS) for its environment variables
+                   ENV_SECRETS, ENV_PORTS) for its environment variables
   console-allow    optional: console lines the test tolerates, one extended
                    regular expression per line (console-allow.amd64 and
                    console-allow.arm64 for one platform only)
