@@ -34,8 +34,9 @@ concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
-  # The Jerboa release the images are built, signed and pushed with.
-  JERBOA_RELEASE: 0.1.1
+  # The Jerboa release the images are built, signed and pushed with. Images
+  # with [templates] or [init] need 0.1.2 or later (scripts/build.sh checks).
+  JERBOA_RELEASE: 0.1.2
   GRYPE_VERSION: 0.121.0
   GRYPE_SHA256: 64e07133d3486115de647a66581461dccf5c732748a0a3119077395565f15519
 jobs:
@@ -86,7 +87,9 @@ jobs:
         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
-    - uses: JerboaVM/jerboa/.github/actions/setup-jerboa@4007538e54fae986979bc4ffe0d05b317eec2f06
+    # The action's install.sh pins Spark: this commit's is 0.3.0, the one
+    # Jerboa 0.1.2 ships with.
+    - uses: JerboaVM/jerboa/.github/actions/setup-jerboa@32b1ffd1f84104df8b3e0db41f4214eccce06255
       with:
         version: ${{ env.JERBOA_RELEASE }}
     - name: Wait for jerboad
