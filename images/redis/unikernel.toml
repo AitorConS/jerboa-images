@@ -14,18 +14,27 @@ args = ["/etc/redis/redis.conf"]
 [run]
 memory = "256M"
 
+# redis.conf is rendered from the run's -e and --env-file before the VM starts
+# (Jerboa's configuration templates). A template inserts a value as it is:
+# each variable's pattern is what its place in redis.conf can take, and a run
+# with any other value is refused before the VM starts.
 [templates]
 files = ["/etc/redis/redis.conf"]
 
 [templates.vars.REDIS_PASSWORD]
 default = ""
 secret = true
+# Inside requirepass "...": a double quote or a backslash would end or change
+# the string, and redis prints the line it cannot read, password and all.
+pattern = '[^"\\]*'
 description = "Password of the default user (requirepass); empty: none. No double quotes or backslashes."
 
 [templates.vars.REDIS_MAXMEMORY]
 default = "0"
+pattern = "[0-9]+([kKmMgG][bB]?)?"
 description = "maxmemory (0: no limit), e.g. 256mb."
 
 [templates.vars.REDIS_MAXMEMORY_POLICY]
 default = "noeviction"
+pattern = "noeviction|allkeys-lru|allkeys-lfu|allkeys-random|volatile-lru|volatile-lfu|volatile-random|volatile-ttl"
 description = "maxmemory-policy, e.g. allkeys-lru."

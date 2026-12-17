@@ -20,7 +20,11 @@
 #      step (a variable that moves the port). When check.sh defines env_again, a new VM on the same volume
 #      boots with ENV_AGAIN and env_again checks what the first one set: the
 #      configuration of a data volume is made once;
-#   6. fails if the guest's console shows a crash: a fault signal, a kernel
+#   6. when check.sh sets ENV_REFUSED (an array of KEY=VALUE, values a
+#      variable's pattern or the line-break rule refuses: quotes, ";",
+#      line breaks...): jerboa run with each one must fail before a VM
+#      starts, naming the variable and never showing the value;
+#   7. fails if the guest's console shows a crash: a fault signal, a kernel
 #      panic, a failed fork or an unimplemented system call. Lines matching
 #      images/<name>/console-allow, or console-allow.<arch> for this host's
 #      platform (extended regular expressions, one per line; # starts a
@@ -201,6 +205,28 @@ if declare -F env_exercise >/dev/null; then
 		no_secrets
 	fi
 	echo "configuration from the environment passed"
+	echo "::endgroup::"
+fi
+if [ -n "${ENV_REFUSED+x}" ]; then
+	echo "::group::values the configuration cannot take are refused"
+	for kv in "${ENV_REFUSED[@]}"; do
+		remove || true
+		name="${kv%%=*}"
+		if out="$(jerboa run "${ref}" --name "${vm}" --network ci ${volume_args[@]+"${volume_args[@]}"} -e "${kv}" 2>&1)"; then
+			echo "${name}: a value its pattern refuses started a VM" >&2
+			exit 1
+		fi
+		case "${out}" in
+		*"${kv#*=}"*) echo "${name}: the refusal shows the value" >&2; exit 1 ;;
+		*"${name}"*) ;;
+		*) echo "${name}: the refusal does not name the variable: ${out}" >&2; exit 1 ;;
+		esac
+		if [ -n "$(jerboa ps | awk -v n="${vm}" '$2 == n')" ]; then
+			echo "${name}: a refused run left a VM" >&2
+			exit 1
+		fi
+		echo "refused ${name}: ${out}"
+	done
 	echo "::endgroup::"
 fi
 remove

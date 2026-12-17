@@ -38,18 +38,22 @@ read_data() { expect "$(sql 'select v from kept')" "across VMs" "the row from be
 
 # The official image's variables, on the first run on a new volume; a second
 # run with another password changes nothing.
-ENV=(POSTGRES_PASSWORD=env-secret-1 POSTGRES_USER=app POSTGRES_DB=shop)
-ENV_AGAIN=(POSTGRES_PASSWORD=env-secret-2)
+# The passwords hold quotes, spaces and a backslash: the daemon quotes them.
+pw1="env 'secret' \"1\" \\ \$x;"
+pw2="env 'secret' 2"
+ENV=("POSTGRES_PASSWORD=${pw1}" POSTGRES_USER=app POSTGRES_DB=shop)
+ENV_AGAIN=("POSTGRES_PASSWORD=${pw2}")
 ENV_SECRETS="POSTGRES_PASSWORD"
 app_sql() { psql_client app "${1}" -d shop -c "$2"; }
-env_ready() { expect "$(app_sql env-secret-1 'select 1')" 1; }
+env_ready() { expect "$(app_sql "${pw1}" 'select 1')" 1; }
 env_exercise() {
-	expect "$(app_sql env-secret-1 'select current_user, current_database()')" "app|shop" "the new user and database"
-	expect "$(app_sql env-secret-1 "select rolsuper from pg_roles where rolname = 'app'")" t "a superuser"
+	expect "$(app_sql "${pw1}" 'select current_user, current_database()')" "app|shop" "the new user and database"
+	expect "$(app_sql "${pw1}" "select rolsuper from pg_roles where rolname = 'app'")" t "a superuser"
 	if sql 'select 1' >/dev/null 2>&1; then echo "postgres/postgres still logs in" >&2; return 1; fi
-	app_sql env-secret-1 "create table made (v text); insert into made values ('by the first run')" >/dev/null
+	app_sql "${pw1}" "create table made (v text); insert into made values ('by the first run')" >/dev/null
 }
 env_again() {
-	expect "$(app_sql env-secret-1 'select v from made')" "by the first run" "the data of the first run"
-	if app_sql env-secret-2 'select 1' >/dev/null 2>&1; then echo "a second run changed the password" >&2; return 1; fi
+	expect "$(app_sql "${pw1}" 'select v from made')" "by the first run" "the data of the first run"
+	if app_sql "${pw2}" 'select 1' >/dev/null 2>&1; then echo "a second run changed the password" >&2; return 1; fi
 }
+ENV_REFUSED=($'POSTGRES_PASSWORD=two\nlines')

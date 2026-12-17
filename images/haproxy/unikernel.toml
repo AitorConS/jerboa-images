@@ -16,22 +16,28 @@ memory = "256M"
 
 # haproxy.cfg is rendered from the run's -e and --env-file before the VM
 # starts (Jerboa's configuration templates). HAProxy's own "${NAME}" from the
-# environment still works for any name not declared here.
+# environment still works for any name not declared here. A template inserts
+# a value as it is: each variable's pattern is what its place in haproxy.cfg
+# can take, and a run with any other value is refused before the VM starts.
 [templates]
 files = ["/etc/haproxy/haproxy.cfg"]
 
 [templates.vars.HAPROXY_MAXCONN]
 default = "4096"
+pattern = "[0-9]+"
 description = "Most concurrent connections (global maxconn)."
 
 [templates.vars.HAPROXY_TIMEOUT_CONNECT]
 default = "5s"
+pattern = "[0-9]+(us|ms|s|m|h|d)?"
 description = "timeout connect."
 
 [templates.vars.HAPROXY_TIMEOUT_CLIENT]
 default = "30s"
+pattern = "[0-9]+(us|ms|s|m|h|d)?"
 description = "timeout client."
 
 [templates.vars.HAPROXY_TIMEOUT_SERVER]
 default = "30s"
+pattern = "[0-9]+(us|ms|s|m|h|d)?"
 description = "timeout server."

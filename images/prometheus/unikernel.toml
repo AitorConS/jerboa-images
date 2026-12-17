@@ -22,14 +22,18 @@ args = [
 memory = "512M"
 
 # prometheus.yml is rendered from the run's -e and --env-file before the VM
-# starts (Jerboa's configuration templates).
+# starts (Jerboa's configuration templates). A template inserts a value as it
+# is: each variable's pattern is a Prometheus duration (1m, 1h30m), and a run
+# with any other value is refused before the VM starts.
 [templates]
 files = ["/etc/prometheus/prometheus.yml"]
 
 [templates.vars.PROMETHEUS_SCRAPE_INTERVAL]
 default = "15s"
+pattern = "([0-9]+(ms|s|m|h|d|w|y))+"
 description = "global scrape_interval."
 
 [templates.vars.PROMETHEUS_EVALUATION_INTERVAL]
 default = "15s"
+pattern = "([0-9]+(ms|s|m|h|d|w|y))+"
 description = "global evaluation_interval."

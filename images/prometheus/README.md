@@ -32,8 +32,14 @@ takes the place of the rendered one.
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
-| `PROMETHEUS_SCRAPE_INTERVAL` | `15s` | global `scrape_interval` |
-| `PROMETHEUS_EVALUATION_INTERVAL` | `15s` | global `evaluation_interval` |
+| `PROMETHEUS_SCRAPE_INTERVAL` | `15s` | global `scrape_interval`: a duration such as `30s`, `1m` or `1h30m` |
+| `PROMETHEUS_EVALUATION_INTERVAL` | `15s` | global `evaluation_interval`: as above |
+
+A value outside what the table allows is refused before the VM starts,
+with an error that names the variable but not the value: the configuration
+file takes each value as it is, so a quote or a `;` would break it or add to
+it. Refusing them needs a release of Jerboa that knows variable patterns
+(0.1.2); an older one renders any value.
 
 ## Customize
 

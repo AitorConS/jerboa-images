@@ -27,10 +27,16 @@ takes the place of the rendered one.
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
-| `HAPROXY_MAXCONN` | `4096` | global `maxconn` |
-| `HAPROXY_TIMEOUT_CONNECT` | `5s` | `timeout connect` |
-| `HAPROXY_TIMEOUT_CLIENT` | `30s` | `timeout client` |
-| `HAPROXY_TIMEOUT_SERVER` | `30s` | `timeout server` |
+| `HAPROXY_MAXCONN` | `4096` | global `maxconn`: a number |
+| `HAPROXY_TIMEOUT_CONNECT` | `5s` | `timeout connect`: a number with an optional unit `us`, `ms`, `s`, `m`, `h` or `d` |
+| `HAPROXY_TIMEOUT_CLIENT` | `30s` | `timeout client`: as above |
+| `HAPROXY_TIMEOUT_SERVER` | `30s` | `timeout server`: as above |
+
+A value outside what the table allows is refused before the VM starts,
+with an error that names the variable but not the value: the configuration
+file takes each value as it is, so a quote or a `;` would break it or add to
+it. Refusing them needs a release of Jerboa that knows variable patterns
+(0.1.2); an older one renders any value.
 
 HAProxy's own `"${NAME}"` from the environment still works, in a
 configuration of yours, for any other name.

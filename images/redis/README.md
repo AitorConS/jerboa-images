@@ -25,9 +25,15 @@ takes the place of the rendered one.
 
 | Variable | Secret | Default | What it sets |
 | --- | --- | --- | --- |
-| `REDIS_PASSWORD` | yes | (none) | `requirepass`: the default user's password. No `"` or `\`. |
-| `REDIS_MAXMEMORY` | no | `0` (no limit) | `maxmemory`, e.g. `256mb` |
-| `REDIS_MAXMEMORY_POLICY` | no | `noeviction` | `maxmemory-policy`, e.g. `allkeys-lru` |
+| `REDIS_PASSWORD` | yes | (none) | `requirepass`: the default user's password. Spaces and any character but `"`, `\` and a line break. |
+| `REDIS_MAXMEMORY` | no | `0` (no limit) | `maxmemory`: a number with an optional unit `k`, `kb`, `m`, `mb`, `g` or `gb`, e.g. `256mb` |
+| `REDIS_MAXMEMORY_POLICY` | no | `noeviction` | `maxmemory-policy`: `noeviction`, `allkeys-lru`, `allkeys-lfu`, `allkeys-random`, `volatile-lru`, `volatile-lfu`, `volatile-random` or `volatile-ttl` |
+
+A value outside what the table allows is refused before the VM starts,
+with an error that names the variable but not the value: the configuration
+file takes each value as it is, so a quote or a `;` would break it or add to
+it. Refusing them needs a release of Jerboa that knows variable patterns
+(0.1.2); an older one renders any value.
 
 A secret value is kept out of `jerboa inspect`, the VM's environment and the
 daemon's logs: the server reads it from the rendered file only.

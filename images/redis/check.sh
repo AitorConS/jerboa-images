@@ -11,12 +11,26 @@ exercise() {
 	expect "$(resp 6379 'INFO server')" "redis_version:${VERSION}"
 }
 
-# redis.conf rendered from the environment: a password and a memory limit.
-ENV=(REDIS_PASSWORD=env-redis-secret REDIS_MAXMEMORY=64mb REDIS_MAXMEMORY_POLICY=allkeys-lru)
+# redis.conf rendered from the environment: a password (with spaces, a
+# single quote, a # and a $) and a memory limit.
+ENV=("REDIS_PASSWORD=env redis'pw #1 \$HOME" REDIS_MAXMEMORY=64mb REDIS_MAXMEMORY_POLICY=allkeys-lru)
 ENV_SECRETS="REDIS_PASSWORD"
-env_ready() { expect "$(resp 6379 'AUTH env-redis-secret' PING)" "+PONG"; }
+# The inline protocol reads "..." as one argument, as redis.conf does.
+# shellcheck disable=SC2016 # $HOME is part of the password
+auth='AUTH "env redis'"'"'pw #1 $HOME"'
+env_ready() { expect "$(resp 6379 "${auth}" PING)" "+PONG"; }
 env_exercise() {
 	expect "$(resp 6379 PING)" "-NOAUTH" "the password required"
-	expect "$(resp 6379 'AUTH env-redis-secret' 'CONFIG GET maxmemory')" "67108864" "maxmemory"
-	expect "$(resp 6379 'AUTH env-redis-secret' 'CONFIG GET maxmemory-policy')" "allkeys-lru" "maxmemory-policy"
+	expect "$(resp 6379 'AUTH "env redis"' PING)" "-WRONGPASS" "only the whole password"
+	expect "$(resp 6379 "${auth}" 'CONFIG GET maxmemory')" "67108864" "maxmemory"
+	expect "$(resp 6379 "${auth}" 'CONFIG GET maxmemory-policy')" "allkeys-lru" "maxmemory-policy"
 }
+# What would end the quoted requirepass (and make redis print the line), add
+# arguments, or another directive.
+ENV_REFUSED=(
+	'REDIS_PASSWORD=p w"x'
+	'REDIS_PASSWORD=back\slash'
+	$'REDIS_PASSWORD=two\nlines'
+	'REDIS_MAXMEMORY=64mb requirepass x'
+	'REDIS_MAXMEMORY_POLICY=allkeys-lru"'
+)
