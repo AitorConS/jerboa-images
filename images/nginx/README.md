@@ -43,9 +43,9 @@ nginx runs as one process (`master_process off`): a unikernel has no master
 process to start new workers. nginx cannot reload its configuration that way,
 so **do not send it SIGHUP** (`jerboa exec NAME --signal SIGHUP`): it keeps
 running but stops serving, and logs `worker_connections are not enough` for
-every request. To apply a new configuration, restart the VM
-(`jerboa restart NAME`, or `jerboa rm` and `jerboa run` with the new `-e`
-values). SIGTERM (`jerboa stop`) still stops it in order.
+every request. To apply a new configuration, start a new VM: `jerboa stop
+NAME`, `jerboa rm NAME`, then `jerboa run` with the new `-e` values. SIGTERM
+(`jerboa stop`) still stops it in order.
 
 ## Customize
 
