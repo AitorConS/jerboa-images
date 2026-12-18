@@ -1,8 +1,7 @@
 # Tests for scripts/test.sh (helpers in scripts/checks.sh).
 # shellcheck shell=bash
 # psql on the host when there is one; otherwise the official image's, of the
-# same major version, on the host's network (Docker on Linux: Docker Desktop's
-# containers do not reach the host's 127.0.0.1).
+# same major version, in Docker (see in_docker in scripts/checks.sh).
 psql_client() {
 	local user="$1" password="$2"
 	shift 2
@@ -10,8 +9,9 @@ psql_client() {
 		PGPASSWORD="${password}" psql -X -A -t -v ON_ERROR_STOP=1 \
 			-h "${ADDR_5432%:*}" -p "${ADDR_5432##*:}" -U "${user}" -d postgres "$@"
 	else
-		docker run --rm --network host -e PGPASSWORD="${password}" "postgres:${VERSION%%.*}" \
-			psql -X -A -t -v ON_ERROR_STOP=1 -h "${ADDR_5432%:*}" -p "${ADDR_5432##*:}" -U "${user}" -d postgres "$@"
+		in_docker 5432
+		docker_run -e PGPASSWORD="${password}" "postgres:${VERSION%%.*}" \
+			psql -X -A -t -v ON_ERROR_STOP=1 -h "${IN_DOCKER_HOST}" -p "${IN_DOCKER_PORT}" -U "${user}" -d postgres "$@"
 	fi
 }
 psql_as() { psql_client postgres "$@"; }
