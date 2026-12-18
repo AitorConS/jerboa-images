@@ -2,6 +2,33 @@
 # at $(addr P), on 127.0.0.1.
 addr() { local v="ADDR_$1"; echo "${!v:?port $1 is not published (PORTS)}"; }
 
+# in_docker <port>: sets IN_DOCKER_HOST and IN_DOCKER_PORT, where a container
+# that docker_run starts reaches the published guest port. On Linux the
+# container shares the host's network (docker run --network host) and reaches
+# 127.0.0.1. Docker Desktop on macOS runs containers in a VM of its own, where
+# --network host is not the Mac's network: there the container reaches the
+# Mac's 127.0.0.1 as host.docker.internal.
+# shellcheck disable=SC2034 # read by check.sh
+in_docker() {
+	local a
+	a="$(addr "$1")"
+	IN_DOCKER_HOST="${a%:*}"
+	IN_DOCKER_PORT="${a##*:}"
+	if [ "$(uname -s)" = Darwin ] && [ "${IN_DOCKER_HOST}" = 127.0.0.1 ]; then
+		IN_DOCKER_HOST=host.docker.internal
+	fi
+}
+
+# docker_run <docker run args...>: docker run --rm, on the host's network on
+# Linux (see in_docker).
+docker_run() {
+	if [ "$(uname -s)" = Darwin ]; then
+		docker run --rm "$@"
+	else
+		docker run --rm --network host "$@"
+	fi
+}
+
 # http <port> <path> [curl args...]: the body of a successful response.
 http() {
 	local port="$1" path="$2"

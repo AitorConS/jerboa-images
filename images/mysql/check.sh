@@ -1,16 +1,16 @@
 # Tests for scripts/test.sh (helpers in scripts/checks.sh).
 # shellcheck shell=bash
 # mysql on the host when there is one; otherwise the official image's, of the
-# same line, on the host's network (Docker on Linux: Docker Desktop's
-# containers do not reach the host's 127.0.0.1).
+# same line, in Docker (see in_docker in scripts/checks.sh).
 mysql_client() {
 	local user="$1" password="$2"
 	shift 2
 	if command -v mysql >/dev/null 2>&1; then
 		mysql --protocol=TCP -h "${ADDR_3306%:*}" -P "${ADDR_3306##*:}" -u "${user}" -p"${password}" -N -B "$@" 2>/dev/null
 	else
-		docker run --rm --network host "mysql:${VERSION%.*}" \
-			mysql -h "${ADDR_3306%:*}" -P "${ADDR_3306##*:}" -u "${user}" -p"${password}" -N -B "$@" 2>/dev/null
+		in_docker 3306
+		docker_run "mysql:${VERSION%.*}" \
+			mysql -h "${IN_DOCKER_HOST}" -P "${IN_DOCKER_PORT}" -u "${user}" -p"${password}" -N -B "$@" 2>/dev/null
 	fi
 }
 mysql_as() { mysql_client root "$@"; }
