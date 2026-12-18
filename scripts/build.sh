@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 load_image "$1" "${2:-}"
 
 toml="$(unikernel_toml)"
+require_templates "${toml}"
 context="${TMPDIR:-/tmp}/context-${name}-${VERSION}"
 rm -rf "${context}"
 mkdir -p "${context}"

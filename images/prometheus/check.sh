@@ -19,3 +19,16 @@ write_data() {
 read_data() {
 	expect "$(http 9090 "/api/v1/query?query=count_over_time(up%5B1m%5D)&time=$(cat "${STATE}/time")")" '"result":[{' "samples from before the new VM"
 }
+
+# prometheus.yml rendered from the environment.
+ENV=(PROMETHEUS_SCRAPE_INTERVAL=5s PROMETHEUS_EVALUATION_INTERVAL=10s)
+env_exercise() {
+	expect "$(http 9090 /api/v1/status/config)" "scrape_interval: 5s" "the scrape interval"
+	expect "$(http 9090 /api/v1/status/config)" "evaluation_interval: 10s" "the evaluation interval"
+}
+# What would change the YAML: another key, a flow mapping, another line.
+ENV_REFUSED=(
+	'PROMETHEUS_SCRAPE_INTERVAL=5s, scrape_timeout: 1s'
+	'PROMETHEUS_EVALUATION_INTERVAL={a: b}'
+	$'PROMETHEUS_SCRAPE_INTERVAL=5s\n  scrape_timeout: 1s'
+)

@@ -23,6 +23,24 @@ ends the VM, so writes from the last few seconds before it may not have
 reached the volume. Give it a few seconds after a write that must be kept.
 The image's tests stop it that way on every platform.
 
+## Environment variables
+
+Rendered into the configuration file before the VM starts (Jerboa's
+configuration templates, in releases after 0.1.1): `jerboa run -e NAME=value`
+or `--env-file`. A volume with a configuration file of your own (below)
+takes the place of the rendered one.
+
+| Variable | Default | What it sets |
+| --- | --- | --- |
+| `PROMETHEUS_SCRAPE_INTERVAL` | `15s` | global `scrape_interval`: a duration such as `30s`, `1m` or `1h30m` |
+| `PROMETHEUS_EVALUATION_INTERVAL` | `15s` | global `evaluation_interval`: as above |
+
+A value outside what the table allows is refused before the VM starts,
+with an error that names the variable but not the value: the configuration
+file takes each value as it is, so a quote or a `;` would break it or add to
+it. Refusing them needs a release of Jerboa that knows variable patterns
+(0.1.2); an older one renders any value.
+
 ## Customize
 
 Without building again, besides the host port (`-p`), memory and CPUs:

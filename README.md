@@ -102,9 +102,38 @@ and runs its `check.sh`:
 4. **data:** for an image that keeps data (`DATA` in `image.env`), it boots
    with a new volume on that directory, writes, is replaced by a new VM on
    the same volume, and what it wrote must still be there;
-5. **console:** a fault signal, a kernel panic, a failed fork or an
+5. **environment:** for an image configured from the environment (its
+   `check.sh` sets `ENV` and defines `env_exercise`), it boots with those
+   `-e` values (on a new volume when it keeps data) and checks what they
+   configured; the secret ones (`ENV_SECRETS`) must not show in
+   `jerboa inspect` or the console. `ENV_PORTS` replaces `PORTS` for this
+   step when a variable moves the image to another port (`NGINX_PORT`). A
+   database image also boots a second VM on the volume with other values
+   (`ENV_AGAIN`, `env_again`): the first initialization must be what is
+   left;
+6. **refused values:** each `ENV_REFUSED` value (a quote, a `;`, a line
+   break: what would break the configuration file or add to it) must make
+   `jerboa run` fail before a VM starts, with an error that names the
+   variable and never shows the value;
+7. **console:** a fault signal, a kernel panic, a failed fork or an
    unimplemented system call on the console fails the test, except for the
    known, harmless lines the image lists in `console-allow`.
+
+`IMAGE_REF` runs the checks against another image, such as the published
+one: `IMAGE_REF=jerboa/redis:7.2.16 scripts/test.sh redis`.
+
+Images with `[templates]` or `[init]` need Jerboa 0.1.2 or later to be built
+and to apply their variables: `scripts/build.sh` refuses an older CLI or
+daemon, which would build them with the `${VARIABLES}` left unrendered. An
+older Jerboa runs an image built by 0.1.2 with its defaults and ignores the
+`-e` values.
+
+A template inserts each value as it is. Every variable a configuration file
+takes has a `pattern` in `unikernel.toml` (a regular expression the whole
+value must match) that keeps out what its place in the file cannot take: a
+`"` inside a quoted password, a `;` that would end an nginx directive. Jerboa
+refuses a value outside it before the VM starts; a program that cannot read
+its configuration often prints the line, secret included.
 
 CI runs it on linux/amd64 (KVM on GitHub's runners) for every image and
 version; linux/arm64 is run the same way on Apple Silicon before a new image
@@ -120,7 +149,10 @@ images/<name>/
                    new data volume is seeded from when the program cannot
                    initialize an empty one
   unikernel.toml   how it is built and run; @VERSION@ is the version
-  check.sh         its tests: ready, exercise, and write_data/read_data
+  check.sh         its tests: ready, exercise, write_data/read_data, and
+                   ENV with env_exercise (env_ready, ENV_AGAIN, env_again,
+                   ENV_SECRETS, ENV_PORTS, ENV_REFUSED) for its environment
+                   variables
   console-allow    optional: console lines the test tolerates, one extended
                    regular expression per line (console-allow.amd64 and
                    console-allow.arm64 for one platform only)

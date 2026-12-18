@@ -14,3 +14,32 @@ args = ["-p", "/etc/nginx", "-c", "/etc/nginx/conf/nginx.conf"]
 
 [run]
 memory = "256M"
+
+# nginx.conf is rendered from the run's -e and --env-file before the VM
+# starts (Jerboa's configuration templates); nginx's own $variables are left
+# alone. A template inserts a value as it is, and a ";" or a "{" would add
+# directives: each variable's pattern is what its place in nginx.conf can
+# take, and a run with any other value is refused before the VM starts.
+[templates]
+files = ["/etc/nginx/conf/nginx.conf"]
+
+[templates.vars.NGINX_PORT]
+default = "80"
+pattern = "[0-9]{1,5}"
+description = "Port nginx listens on, in the guest."
+
+[templates.vars.NGINX_SERVER_NAME]
+default = "_"
+# Names and wildcards, separated by spaces; not regular expressions.
+pattern = "[A-Za-z0-9._*-]+( +[A-Za-z0-9._*-]+)*"
+description = "server_name of the server: names separated by spaces."
+
+[templates.vars.NGINX_CLIENT_MAX_BODY_SIZE]
+default = "1m"
+pattern = "[0-9]+[kKmMgG]?"
+description = "Largest request body nginx accepts (client_max_body_size)."
+
+[templates.vars.NGINX_WORKER_CONNECTIONS]
+default = "1024"
+pattern = "[0-9]+"
+description = "worker_connections."

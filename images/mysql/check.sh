@@ -32,3 +32,25 @@ exercise() {
 }
 write_data() { sql "create database kept; create table kept.t (v varchar(64)); insert into kept.t values ('across VMs')" >/dev/null; }
 read_data() { expect "$(sql 'select v from kept.t')" "across VMs" "the row from before the new VM"; }
+
+# The official image's variables, on the first run on a new volume; a second
+# run with another password changes nothing.
+# The passwords hold quotes, spaces and a backslash: the daemon quotes them
+# in the statements.
+root1="env 'root' \"1\" \\ ;"
+app1="env 'app' \\\" 1"
+root2="env-root-2"
+ENV=("MYSQL_ROOT_PASSWORD=${root1}" MYSQL_DATABASE=shop MYSQL_USER=app "MYSQL_PASSWORD=${app1}")
+ENV_AGAIN=("MYSQL_ROOT_PASSWORD=${root2}")
+ENV_SECRETS="MYSQL_ROOT_PASSWORD MYSQL_PASSWORD"
+env_ready() { expect "$(mysql_client root "${root1}" -e 'select 1')" 1; }
+env_exercise() {
+	expect "$(mysql_client app "${app1}" -e 'select current_user(), database()' shop)" "app@%	shop" "the new user and database"
+	if sql 'select 1' >/dev/null 2>&1; then echo "root/root still logs in" >&2; return 1; fi
+	mysql_client app "${app1}" -e "create table shop.made (v varchar(64)); insert into shop.made values ('by the first run')" >/dev/null
+}
+env_again() {
+	expect "$(mysql_client app "${app1}" -e 'select v from shop.made')" "by the first run" "the data of the first run"
+	if mysql_client root "${root2}" -e 'select 1' >/dev/null 2>&1; then echo "a second run changed the password" >&2; return 1; fi
+}
+ENV_REFUSED=($'MYSQL_ROOT_PASSWORD=two\nlines')
