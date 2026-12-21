@@ -36,7 +36,7 @@ concurrency:
 env:
   # The Jerboa release the images are built, signed and pushed with. Images
   # with [templates] or [init] need 0.1.2 or later (scripts/build.sh checks).
-  JERBOA_RELEASE: 0.1.4
+  JERBOA_RELEASE: 0.1.5
   GRYPE_VERSION: 0.121.0
   GRYPE_SHA256: 64e07133d3486115de647a66581461dccf5c732748a0a3119077395565f15519
 jobs:
@@ -89,7 +89,7 @@ jobs:
         sudo udevadm trigger --name-match=kvm
     # The commit v0.1.4 was released from; its install.sh pins Spark 0.3.1, the one
     # Jerboa 0.1.4 ships with.
-    - uses: JerboaVM/jerboa/.github/actions/setup-jerboa@fbcaef587c8fc32013fabb01e05db9300b9fec61
+    - uses: JerboaVM/jerboa/.github/actions/setup-jerboa@7be8dfbcdf174daf4ddb37425695e7a70195de49
       with:
         version: ${{ env.JERBOA_RELEASE }}
     - name: Wait for jerboad
