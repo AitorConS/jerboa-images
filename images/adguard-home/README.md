@@ -37,10 +37,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the web port (`--web-addr` in the arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/adguard-home) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `adguardhome:0.107.79-1`):
 
 ```toml
+from = "jerboa/adguard-home"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["adguardhome:0.107.79-1"]
 dirs = ["/opt/adguardhome/work", "/opt/adguardhome/conf"]
 
 [program]

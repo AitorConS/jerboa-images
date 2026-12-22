@@ -31,10 +31,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the arguments. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/vector) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `vector:0.60.0`):
 
 ```toml
+from = "jerboa/vector"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["vector:0.60.0"]
 dirs = ["/var/lib/vector"]
 
 [program]

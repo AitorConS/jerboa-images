@@ -3,10 +3,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["static-web-server:@VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "static-web-server"
+version = "@VERSION@"
 path = "static-web-server"
 args = ["--port", "80", "--root", "/srv", "--health", "--log-level", "info"]
 

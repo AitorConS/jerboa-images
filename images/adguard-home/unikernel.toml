@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["adguardhome:@PACKAGE_VERSION@"]
 dirs = ["/opt/adguardhome/work", "/opt/adguardhome/conf"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "adguardhome"
+version = "@VERSION@"
 path = "adguardhome"
 args = ["--work-dir", "/opt/adguardhome/work", "--config", "/opt/adguardhome/conf/AdGuardHome.yaml", "--no-check-update", "--web-addr", "0.0.0.0:3000"]
 

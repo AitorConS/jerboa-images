@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["pushgateway:@PACKAGE_VERSION@"]
 dirs = ["/data"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "pushgateway"
+version = "@VERSION@"
 path = "pushgateway"
 args = ["--persistence.file=/data/metrics", "--persistence.interval=5s"]
 

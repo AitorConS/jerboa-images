@@ -4,10 +4,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["valkey:@VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "valkey"
+version = "@VERSION@"
 path = "valkey-server"
 args = ["--bind", "0.0.0.0", "--protected-mode", "no", "--save", "", "--appendonly", "no"]
 

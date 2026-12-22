@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["alertmanager:@PACKAGE_VERSION@"]
 dirs = ["/var/lib/alertmanager"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "alertmanager"
+version = "@VERSION@"
 path = "alertmanager"
 # No cluster: a single instance, without gossip.
 args = [

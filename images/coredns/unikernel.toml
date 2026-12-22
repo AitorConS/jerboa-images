@@ -3,10 +3,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["coredns:@PACKAGE_VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "coredns"
+version = "@VERSION@"
 path = "coredns"
 args = ["-conf", "/etc/coredns/Corefile"]
 

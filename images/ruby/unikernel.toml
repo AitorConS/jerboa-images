@@ -1,0 +1,19 @@
+# Ruby base image: build Ruby apps on top of this image with
+# `from = "jerboa/ruby:3.4"` (or `3.3`).
+
+[build]
+lang = "raw"
+dirs = ["/tmp"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
+
+[program]
+name = "ruby"
+version = "@VERSION@"
+path = "/usr/local/bin/ruby"
+args = ["--version"]
+
+[run]
+memory = "256M"

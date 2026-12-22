@@ -4,11 +4,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["nginx:@VERSION@"]
 dirs = ["/tmp"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "nginx"
+version = "@VERSION@"
 path = "nginx"
 args = ["-p", "/etc/nginx", "-c", "/etc/nginx/conf/nginx.conf"]
 

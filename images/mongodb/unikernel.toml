@@ -1,0 +1,22 @@
+# MongoDB Community Server (SSPL-1.0) packaged from official Ubuntu 24.04
+# binaries. SSPL-1.0 license and third-party notices live in
+# /usr/share/doc/mongodb/.
+
+[build]
+lang = "raw"
+disk_size = "1G"
+dirs = ["/data/db", "/tmp"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
+
+[program]
+name = "mongodb"
+version = "@VERSION@"
+path = "/usr/local/bin/mongod"
+args = ["--bind_ip_all", "--nounixsocket", "--dbpath=/data/db"]
+
+[run]
+memory = "1G"
+ports = ["27017:27017"]

@@ -1,0 +1,19 @@
+# PHP base image: build PHP apps on top of this image with
+# `from = "jerboa/php:8.4"` (or `8.3`).
+
+[build]
+lang = "raw"
+dirs = ["/tmp"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
+
+[program]
+name = "php"
+version = "@VERSION@"
+path = "/php"
+args = ["--version"]
+
+[run]
+memory = "256M"

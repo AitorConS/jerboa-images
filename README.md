@@ -2,7 +2,7 @@
 
 The official images under `jerboa/` on [registry.jerboa.dev](https://hub.jerboa.dev/jerboa),
 for [Jerboa](https://github.com/JerboaVM/jerboa): unikernels of its Rust kernel, built for
-linux/amd64 and linux/arm64 from Jerboa's first-party packages.
+linux/amd64 and linux/arm64 with `lang = "raw"` and `[[copy]]`.
 
 | Image | Versions | |
 |---|---|---|
@@ -18,19 +18,24 @@ linux/amd64 and linux/arm64 from Jerboa's first-party packages.
 | [`jerboa/loki`](images/loki) | 3.7.9, 3.6.19 | The log aggregation system (single binary) |
 | [`jerboa/mailpit`](images/mailpit) | 1.32.0 | The email and SMTP testing tool |
 | [`jerboa/memcached`](images/memcached) | 1.6.45 | The memory object cache |
+| [`jerboa/mongodb`](images/mongodb) | 9.0.9, 8.3.18 | MongoDB Community Server (SSPL-1.0) document database |
 | [`jerboa/mysql`](images/mysql) | 8.4.11 | The relational database (MySQL 8.4 LTS) |
 | [`jerboa/nats`](images/nats) | 2.15.1, 2.14.8 | The messaging system, with JetStream |
 | [`jerboa/nginx`](images/nginx) | 1.30.6, 1.31.8 | The web server, serving static files as a Jerboa unikernel |
+| [`jerboa/node`](images/node) | 24.24.0, 22.24.0 | Node.js LTS runtime base image |
 | [`jerboa/ntfy`](images/ntfy) | 2.34.0 | The HTTP-based publish-subscribe notification service |
 | [`jerboa/openbao`](images/openbao) | 2.7.1, 2.6.4 | The open source secrets manager |
 | [`jerboa/otel-collector`](images/otel-collector) | 0.163.2 | The telemetry pipeline |
+| [`jerboa/php`](images/php) | 8.4.29, 8.3.38 | PHP runtime base image |
 | [`jerboa/pocketbase`](images/pocketbase) | 0.40.6 | A backend in one file (database, auth, files and admin UI) |
 | [`jerboa/postgres`](images/postgres) | 19.0, 18.7, 17.12 | The relational database |
 | [`jerboa/prometheus`](images/prometheus) | 3.15.1, 3.13.5 | The monitoring system and time series database |
 | [`jerboa/pushgateway`](images/pushgateway) | 1.11.4 | The Prometheus push acceptor for batch jobs |
+| [`jerboa/python`](images/python) | 3.14.11, 3.13.18, 3.12.16 | CPython runtime base image |
 | [`jerboa/qdrant`](images/qdrant) | 1.20.0, 1.19.2 | The vector database |
 | [`jerboa/redis`](images/redis) | 7.2.16 | The in-memory data store |
 | [`jerboa/registry`](images/registry) | 3.1.2 | The CNCF Distribution registry for OCI container images |
+| [`jerboa/ruby`](images/ruby) | 3.4.13, 3.3.14 | Ruby runtime base image |
 | [`jerboa/seaweedfs`](images/seaweedfs) | 4.51 | The distributed file and object store (all in one) |
 | [`jerboa/static-web-server`](images/static-web-server) | 2.44.1 | A small and fast static file server |
 | [`jerboa/traefik`](images/traefik) | 3.7.16 | The reverse proxy and load balancer |
@@ -48,12 +53,8 @@ jerboa pull jerboa/redis
 Each image's README has a **Customize** section: what changes without
 building again (published ports, the environment variables the program
 itself reads, volumes for data and for configuration directories), and what
-needs an image of your own, built from the same first-party package with the
-image's `unikernel.toml` and `rootfs/` as the starting point. A unikernel runs
-the program only: the variables a container image's entry-point script reads
-(`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD` and the like) have nothing to read
-them, and `jerboa run` takes no arguments for the program, which are the
-image's.
+needs an image of your own, built on top of the official image with
+`from = "jerboa/<name>"` and `[[copy]]` in `unikernel.toml`.
 
 ## How they are published
 

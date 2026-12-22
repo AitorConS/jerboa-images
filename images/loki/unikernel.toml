@@ -3,12 +3,16 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["loki:@PACKAGE_VERSION@"]
 dirs = ["/var/lib/loki"]
 disk_size = "512M"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "loki"
+version = "@VERSION@"
 path = "loki"
 args = ["-config.file=/etc/loki/config.yaml"]
 

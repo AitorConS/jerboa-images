@@ -36,10 +36,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes users, TLS, clustering and limits (arguments or a configuration file). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/nats) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `nats-server:2.15.1-1`):
 
 ```toml
+from = "jerboa/nats"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["nats-server:2.15.1-1"]
 dirs = ["/data"]
 
 [program]

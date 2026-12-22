@@ -4,10 +4,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["haproxy:@VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "haproxy"
+version = "@VERSION@"
 path = "haproxy"
 args = ["-f", "/etc/haproxy/haproxy.cfg", "-db"]
 

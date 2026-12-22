@@ -26,10 +26,7 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes a password (`--requirepass` in the arguments), memory limits and any other setting. There is no persistence: saving forks a child. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/valkey) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `valkey:9.0.6`):
 
 ```toml
-[build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["valkey:9.0.6"]
+from = "jerboa/valkey"
 
 [program]
 path = "valkey-server"

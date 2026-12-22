@@ -7,7 +7,7 @@ upstream source, with the defaults of the official Docker image.
 ```sh
 jerboa network create app
 jerboa volume create pgdata --size 2G \
-  --seed-pkg postgresql:19.0 --pkg-source jerboa --src /var/lib/postgresql/data
+  --seed-image jerboa/postgres --src /var/lib/postgresql/data
 jerboa run jerboa/postgres --network app -p 127.0.0.1:5432:5432 \
   -v pgdata:/var/lib/postgresql/data --env-file postgres.env
 psql -h 127.0.0.1 -U postgres     # password: POSTGRES_PASSWORD
@@ -72,10 +72,9 @@ Building an image of your own changes the server's arguments (port,
 `max_connections`, `shared_buffers`):
 
 ```toml
+from = "jerboa/postgres"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["postgresql:19.0"]
 disk_size = "1G"
 
 [program]

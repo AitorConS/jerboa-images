@@ -35,10 +35,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes S3 credentials (`-s3.config`), sizes and ports (arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/seaweedfs) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `seaweedfs:4.51-1`):
 
 ```toml
+from = "jerboa/seaweedfs"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["seaweedfs:4.51-1"]
 dirs = ["/data", "/tmp"]
 disk_size = "512M"
 

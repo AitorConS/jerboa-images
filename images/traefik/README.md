@@ -31,10 +31,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes entry points, the dashboard and providers: the static configuration is given as arguments, which Traefik then reads instead of `TRAEFIK_*` variables. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/traefik) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `traefik:3.7.16-1`):
 
 ```toml
+from = "jerboa/traefik"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["traefik:3.7.16-1"]
 dirs = ["/etc/traefik/dynamic"]
 
 [program]

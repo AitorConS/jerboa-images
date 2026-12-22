@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["mailpit:@PACKAGE_VERSION@"]
 dirs = ["/data"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "mailpit"
+version = "@VERSION@"
 path = "mailpit"
 args = ["--database", "/data/mailpit.db", "--smtp", "0.0.0.0:1025", "--listen", "0.0.0.0:8025", "--disable-version-check"]
 

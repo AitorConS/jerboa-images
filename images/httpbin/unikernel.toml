@@ -3,10 +3,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["go-httpbin:@VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "go-httpbin"
+version = "@VERSION@"
 path = "go-httpbin"
 args = ["-host", "0.0.0.0", "-port", "8080"]
 

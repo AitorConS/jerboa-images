@@ -3,10 +3,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["blackbox-exporter:@PACKAGE_VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "blackbox-exporter"
+version = "@VERSION@"
 path = "blackbox-exporter"
 args = ["--config.file=/etc/blackbox_exporter/config.yml"]
 

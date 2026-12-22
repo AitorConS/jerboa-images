@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["gotify:@PACKAGE_VERSION@"]
 dirs = ["/app/data"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "gotify"
+version = "@VERSION@"
 path = "gotify"
 
 [env]

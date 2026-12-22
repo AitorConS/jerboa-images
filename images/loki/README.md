@@ -37,10 +37,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the arguments (`-config.expand-env` is not set, so the configuration does not read the environment). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/loki) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `loki:3.7.9-1`):
 
 ```toml
+from = "jerboa/loki"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["loki:3.7.9-1"]
 dirs = ["/var/lib/loki"]
 disk_size = "512M"
 

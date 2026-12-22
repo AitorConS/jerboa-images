@@ -3,12 +3,16 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["qdrant:@VERSION@"]
 dirs = ["/var/lib/qdrant/storage", "/var/lib/qdrant/snapshots"]
 disk_size = "512M"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "qdrant"
+version = "@VERSION@"
 path = "qdrant"
 
 [env]

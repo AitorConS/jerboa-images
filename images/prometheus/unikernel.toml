@@ -4,12 +4,16 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["prometheus:@PACKAGE_VERSION@"]
 dirs = ["/var/lib/prometheus"]
 disk_size = "512M"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "prometheus"
+version = "@VERSION@"
 path = "prometheus"
 args = [
   "--config.file=/etc/prometheus/prometheus.yml",

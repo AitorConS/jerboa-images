@@ -3,12 +3,16 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["pocketbase:@PACKAGE_VERSION@"]
 dirs = ["/pb_data", "/pb_public", "/pb_migrations", "/pb_hooks"]
 disk_size = "512M"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "pocketbase"
+version = "@VERSION@"
 path = "pocketbase"
 args = ["serve", "--http=0.0.0.0:8090", "--dir=/pb_data", "--publicDir=/pb_public", "--migrationsDir=/pb_migrations", "--hooksDir=/pb_hooks"]
 

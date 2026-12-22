@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["nats-server:@PACKAGE_VERSION@"]
 dirs = ["/data"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "nats-server"
+version = "@VERSION@"
 path = "nats-server"
 args = ["--jetstream", "--store_dir", "/data", "--http_port", "8222", "--name", "jerboa"]
 

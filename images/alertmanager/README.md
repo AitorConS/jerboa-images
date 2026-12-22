@@ -37,10 +37,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the port and other flags. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/alertmanager) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `alertmanager:0.34.1-1`):
 
 ```toml
+from = "jerboa/alertmanager"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["alertmanager:0.34.1-1"]
 dirs = ["/var/lib/alertmanager"]
 
 [program]

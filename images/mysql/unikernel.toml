@@ -5,11 +5,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["mysql:@VERSION@"]
 disk_size = "1G"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "mysql"
+version = "@VERSION@"
 path = "/usr/local/bin/mysqld"
 # The statements of a first run with MYSQL_ROOT_PASSWORD ([init] below): an
 # empty file on every other start. An argument, not a conf.d file, so a

@@ -3,12 +3,16 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["victoria-metrics:@PACKAGE_VERSION@"]
 dirs = ["/data"]
 disk_size = "512M"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "victoria-metrics"
+version = "@VERSION@"
 path = "victoria-metrics"
 args = ["-storageDataPath=/data", "-retentionPeriod=1", "-httpListenAddr=:8428", "-storage.minFreeDiskSpaceBytes=32MB"]
 
