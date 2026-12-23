@@ -53,7 +53,7 @@ with socket.create_connection((host, int(port)), timeout=10) as s:
         if not chunk:
             break
         rem += chunk
-print(rem.decode("latin-1"))
+print(rem.replace(b"\x00", b" ").decode("latin-1"))
 PY
 }
 
