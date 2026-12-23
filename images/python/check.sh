@@ -2,8 +2,12 @@ check_base() {
 	local app="${STATE}/python-app"
 	mkdir -p "${app}"
 	cat > "${app}/main.py" <<'EOF'
-import json, ssl, zlib, sys
+import ctypes, json, ssl, zlib, sys
 from http.server import HTTPServer, BaseHTTPRequestHandler
+
+# Verify glibc 2.34+ compatibility symlinks required by manylinux_2_17 wheels.
+for _lib in ("libpthread.so.0", "libdl.so.2", "librt.so.1"):
+    ctypes.CDLL(_lib)
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):

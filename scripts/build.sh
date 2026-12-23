@@ -22,6 +22,17 @@ for platform in ${BUILD_PLATFORMS:-${PLATFORMS}}; do
 	mkdir -p "${context}/rootfs"
 	echo "::group::build ${ref}"
 	fetch_artifact_rootfs "${artifact_name}" "${artifact_version}" "${platform}" "${context}/rootfs"
+	# glibc 2.34+ merged libpthread/libdl/librt/libutil into libc.so.6, so ldd on
+	# the runtime binary omits them; symlink them beside libc.so.6 so prebuilt
+	# native extensions (e.g. manylinux_2_17 Python wheels, Node addons) resolve
+	# DT_NEEDED entries for those libraries at runtime.
+	for libc in "${context}"/rootfs/lib/*/libc.so.6 "${context}"/rootfs/usr/lib/*/libc.so.6; do
+		[ -e "${libc}" ] || continue
+		libdir="$(dirname "${libc}")"
+		for stub in libpthread.so.0 libdl.so.2 librt.so.1 libutil.so.1; do
+			[ -e "${libdir}/${stub}" ] || ln -s libc.so.6 "${libdir}/${stub}"
+		done
+	done
 	cp -R base/rootfs/. "${context}/rootfs/"
 	[ ! -d "${dir}/rootfs" ] || cp -R "${dir}/rootfs/." "${context}/rootfs/"
 	jerboa build "${context}" -f "${toml}" --platform "${platform}" \
