@@ -1,0 +1,4 @@
+# Console lines scripts/test.sh tolerates (extended regular expressions, one
+# per line). io_uring_setup (425 on x86_64 and aarch64) is probed once by
+# libuv at startup; on ENOSYS libuv falls back cleanly to epoll.
+unimplemented system call 425 \(
