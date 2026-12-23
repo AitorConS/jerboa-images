@@ -89,7 +89,7 @@ jobs:
         sudo udevadm trigger --name-match=kvm
     # The commit v0.1.0 (images-only) is released from; its install.sh pins
     # Spark 0.3.2 and kernel/burrow 0.2.2.
-    - uses: JerboaVM/jerboa/.github/actions/setup-jerboa@3c57612b7b9123627ba0ab06bdf658997bf758e5
+    - uses: JerboaVM/jerboa/.github/actions/setup-jerboa@81e29ef16ec13becf0f0ab006eefbc32e08dbac5
       with:
         version: ${{ env.JERBOA_RELEASE }}
     - name: Wait for jerboad
