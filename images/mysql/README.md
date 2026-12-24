@@ -7,7 +7,7 @@ with the defaults of the official Docker image.
 ```sh
 jerboa network create app
 jerboa volume create mysqldata --size 2G \
-  --seed-pkg mysql:8.4.11 --pkg-source jerboa --src /var/lib/mysql
+  --seed-image jerboa/mysql --src /var/lib/mysql
 jerboa run jerboa/mysql --network app -p 127.0.0.1:3306:3306 \
   -v mysqldata:/var/lib/mysql --env-file mysql.env
 mysql -h 127.0.0.1 -u root -p     # password: MYSQL_ROOT_PASSWORD
@@ -80,10 +80,9 @@ Building an image of your own puts settings in it for every VM: files under
 `etc/mysql/conf.d/` next to this `unikernel.toml`, or arguments:
 
 ```toml
+from = "jerboa/mysql"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["mysql:8.4.11"]
 disk_size = "1G"
 
 [program]

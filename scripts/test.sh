@@ -56,7 +56,7 @@ logs="$(mktemp)"
 # check.sh may keep state between write_data and read_data here, and read the
 # console of the VM under test with jerboa logs "${vm}".
 STATE="$(mktemp -d)"
-export STATE vm
+export STATE vm ref platform
 base_port="${TEST_PORT_BASE:-18000}"
 
 # publish_ports <ports>: publishes each guest port (PORT or PORT/PROTO) on
@@ -73,7 +73,7 @@ publish_ports() {
 		i=$((i + 1))
 	done
 }
-publish_ports "${PORTS}"
+publish_ports "${PORTS:-}"
 
 jerboa network inspect ci >/dev/null 2>&1 || jerboa network create ci >/dev/null
 
@@ -99,6 +99,7 @@ cleanup() {
 	fi
 	remove || true
 	jerboa volume rm "${volume}" >/dev/null 2>&1 || true
+	jerboa rmi "test-app-${name}:latest" >/dev/null 2>&1 || true
 	rm -rf "${logs}" "${STATE}"
 	exit "${status}"
 }
@@ -133,8 +134,7 @@ new_volume() {
 	jerboa volume rm "${volume}" >/dev/null 2>&1 || true
 	if [ -n "${DATA_SEED:-}" ]; then
 		jerboa volume create "${volume}" --size "${DATA_SIZE:-1G}" \
-			--seed-pkg "${DATA_SEED}:${VERSION}${PACKAGE_REVISION:+-${PACKAGE_REVISION}}" \
-			--pkg-source jerboa --src "${DATA}" >/dev/null
+			--seed-image "${ref}" --src "${DATA}" >/dev/null
 	else
 		jerboa volume create "${volume}" --size "${DATA_SIZE:-1G}" >/dev/null
 	fi
@@ -155,6 +155,12 @@ no_secrets() {
 	done
 }
 
+if [ "${BASE_IMAGE:-0}" = 1 ]; then
+	echo "::group::build and run sample app on top of ${ref}"
+	check_base
+	echo "base image check passed"
+	echo "::endgroup::"
+else
 echo "::group::boot and exercise ${ref}"
 boot
 exercise
@@ -230,6 +236,7 @@ if [ -n "${ENV_REFUSED+x}" ]; then
 	echo "::endgroup::"
 fi
 remove
+fi
 
 allow="$(mktemp)"
 cat "${dir}/console-allow" "${dir}/console-allow.$(arch_of "${platform}")" 2>/dev/null |

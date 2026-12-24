@@ -4,10 +4,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["redis:@VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "redis"
+version = "@VERSION@"
 path = "redis-server"
 args = ["/etc/redis/redis.conf"]
 

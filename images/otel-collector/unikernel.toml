@@ -3,10 +3,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["otelcol:@PACKAGE_VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "otelcol"
+version = "@VERSION@"
 path = "otelcol"
 args = ["--config=/etc/otelcol/config.yaml"]
 

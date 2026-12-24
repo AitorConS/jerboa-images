@@ -32,10 +32,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the port and cache settings (arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/ntfy) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `ntfy:2.34.0-1`):
 
 ```toml
+from = "jerboa/ntfy"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["ntfy:2.34.0-1"]
 dirs = ["/var/cache/ntfy"]
 
 [program]

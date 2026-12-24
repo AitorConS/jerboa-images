@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["traefik:@PACKAGE_VERSION@"]
 dirs = ["/etc/traefik/dynamic"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "traefik"
+version = "@VERSION@"
 path = "traefik"
 args = [
   "--entrypoints.web.address=:80",

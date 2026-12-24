@@ -54,10 +54,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes retention, the port and web authentication (arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/prometheus) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `prometheus:3.15.1-1`):
 
 ```toml
+from = "jerboa/prometheus"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["prometheus:3.15.1-1"]
 dirs = ["/var/lib/prometheus"]
 disk_size = "512M"
 

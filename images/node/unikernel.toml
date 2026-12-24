@@ -1,0 +1,19 @@
+# Node.js base image: build JavaScript and TypeScript apps on top of this
+# image with `from = "jerboa/node:22"` (or `24`).
+
+[build]
+lang = "raw"
+dirs = ["/tmp"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
+
+[program]
+name = "node"
+version = "@VERSION@"
+path = "/node"
+args = ["--version"]
+
+[run]
+memory = "256M"

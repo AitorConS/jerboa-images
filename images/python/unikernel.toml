@@ -1,0 +1,24 @@
+# Python base image: build Python apps (including Flask, FastAPI and Gunicorn
+# with fork) on top of this image with `from = "jerboa/python:3.12"`.
+
+[build]
+lang = "raw"
+dirs = ["/tmp"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
+
+[program]
+name = "python"
+version = "@VERSION@"
+path = "/usr/local/bin/python3"
+args = ["--version"]
+
+[env]
+PYTHONHOME = "/usr/local"
+PYTHONDONTWRITEBYTECODE = "1"
+PYTHONUNBUFFERED = "1"
+
+[run]
+memory = "256M"

@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["ntfy:@PACKAGE_VERSION@"]
 dirs = ["/var/cache/ntfy"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "ntfy"
+version = "@VERSION@"
 path = "ntfy"
 args = ["serve", "--listen-http", ":80", "--cache-file", "/var/cache/ntfy/cache.db", "--cache-duration", "12h"]
 

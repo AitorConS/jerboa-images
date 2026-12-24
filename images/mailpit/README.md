@@ -32,10 +32,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the ports and the database path (arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/mailpit) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `mailpit:1.32.0-1`):
 
 ```toml
+from = "jerboa/mailpit"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["mailpit:1.32.0-1"]
 dirs = ["/data"]
 
 [program]

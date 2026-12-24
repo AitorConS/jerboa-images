@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["distribution-registry:@PACKAGE_VERSION@"]
 dirs = ["/var/lib/registry"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "distribution-registry"
+version = "@VERSION@"
 path = "distribution-registry"
 args = ["serve", "/etc/distribution/config.yml"]
 

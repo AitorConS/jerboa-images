@@ -60,10 +60,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes modules: the package is built without rewrite and gzip. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/nginx) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `nginx:1.30.6`):
 
 ```toml
+from = "jerboa/nginx"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["nginx:1.30.6"]
 dirs = ["/tmp"]
 
 [program]

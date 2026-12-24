@@ -2,10 +2,14 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["memcached:@VERSION@"]
+
+[[copy]]
+src = "rootfs"
+dst = "/"
 
 [program]
+name = "memcached"
+version = "@VERSION@"
 path = "memcached"
 # -u: memcached refuses to run as root without naming the user to run as;
 # a unikernel has no other.

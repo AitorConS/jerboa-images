@@ -35,10 +35,9 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the port (arguments). Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/pocketbase) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `pocketbase:0.40.6-1`):
 
 ```toml
+from = "jerboa/pocketbase"
+
 [build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["pocketbase:0.40.6-1"]
 dirs = ["/pb_data", "/pb_public", "/pb_migrations", "/pb_hooks"]
 disk_size = "512M"
 

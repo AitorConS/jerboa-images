@@ -24,10 +24,7 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the memory limit, connections and port (`-m`, `-c`, `-p` in the arguments); the package is built without SASL, so there are no users. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/memcached) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `memcached:1.6.45`):
 
 ```toml
-[build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["memcached:1.6.45"]
+from = "jerboa/memcached"
 
 [program]
 path = "memcached"

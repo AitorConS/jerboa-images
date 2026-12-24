@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["vector:@VERSION@"]
 dirs = ["/var/lib/vector"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "vector"
+version = "@VERSION@"
 path = "vector"
 args = ["--config", "/etc/vector/vector.yaml"]
 

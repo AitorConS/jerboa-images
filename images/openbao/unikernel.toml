@@ -3,11 +3,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["openbao:@PACKAGE_VERSION@"]
 dirs = ["/var/lib/openbao"]
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "openbao"
+version = "@VERSION@"
 path = "openbao"
 args = ["server", "-config=/etc/openbao/config.hcl"]
 

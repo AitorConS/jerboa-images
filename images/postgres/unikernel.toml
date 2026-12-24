@@ -5,11 +5,15 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["postgresql:@VERSION@"]
 disk_size = "1G"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "postgresql"
+version = "@VERSION@"
 path = "/usr/local/bin/postgres"
 args = ["-D", "/var/lib/postgresql/data/pgdata"]
 # The postmaster, its workers and max_connections (100) backends.

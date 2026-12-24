@@ -3,13 +3,17 @@
 
 [build]
 lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["etcd:@PACKAGE_VERSION@"]
 dirs = ["/etcd-data"]
 # The write-ahead log preallocates 64 MB.
 disk_size = "512M"
 
+[[copy]]
+src = "rootfs"
+dst = "/"
+
 [program]
+name = "etcd"
+version = "@VERSION@"
 path = "etcd"
 args = [
   "--name=jerboa",

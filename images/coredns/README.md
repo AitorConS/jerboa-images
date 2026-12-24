@@ -28,10 +28,7 @@ a unikernel runs the program only. Variables the program itself reads do.
 Building an image of your own from the same package changes the arguments. Start from this image's [`unikernel.toml`](https://github.com/AitorConS/jerboa-images/tree/main/images/coredns) and its `rootfs/` (over this repository's `base/rootfs/`), with `@VERSION@` and `@PACKAGE_VERSION@` replaced by the version (for example `coredns:1.15.0-1`):
 
 ```toml
-[build]
-lang = "raw"
-pkg_source = "jerboa"
-pkgs = ["coredns:1.15.0-1"]
+from = "jerboa/coredns"
 
 [program]
 path = "coredns"
